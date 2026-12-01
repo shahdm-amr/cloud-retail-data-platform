@@ -1,128 +1,34 @@
-<div align="center">
+# sql/ - Synapse Serverless SQL (Data Serving layer) - Member 6A
 
-<img src="assets/banner_3d.svg" alt="Cloud Retail Data Platform" width="100%"/>
+Logical warehouse over the Gold Parquet files in `03-curated/` (batch `2026-01-01`). No data is copied into SQL:
+external tables read the Parquet files in place. Pool: **Built-in** (serverless) of `synapse-retail-mwd`.
+No Dedicated SQL Pool is created (project decision).
 
-![Azure](https://img.shields.io/badge/Microsoft_Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
-![Synapse](https://img.shields.io/badge/Synapse_Analytics-5B8CFF?style=for-the-badge)
-![PySpark](https://img.shields.io/badge/PySpark-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
-![Status](https://img.shields.io/badge/Gold_layer-published_and_verified-2EA44F?style=for-the-badge)
+## Run order (Synapse Studio > Develop > SQL script > Connect to: Built-in)
+| # | File | Use database | Creates |
+|---|------|--------------|---------|
+| 1 | `01_database_setup.sql` | step 1: `master`; then `retail_dw` | DB `retail_dw`, master key, credential `cred_workspace_identity`, schemas `ext` / `bi` |
+| 2 | `02_external_data_source.sql` | `retail_dw` | `ds_gold_curated` -> `.../retail-data/03-curated` |
+| 3 | `03_external_file_formats.sql` | `retail_dw` | `ff_parquet_snappy` |
+| 4 | `04_external_tables.sql` | `retail_dw` | `ext.fact_sales`, `ext.dim_date`, `ext.dim_product`, `ext.dim_customer`, `ext.dim_store` |
+| 5 | `05_views.sql` | `retail_dw` | `bi.vw_fact_sales`, `bi.vw_dim_*` (what Power BI reads) |
+| 6 | `06_analytical_queries.sql` | `retail_dw` | nothing (6 business queries, run one by one) |
 
-**[Overview](#overview) · [Architecture](#architecture) · [Layers](#layers) · [Dataset](#dataset) · [Star schema](#star-schema) · [Design choices](#design-choices) · [Run evidence](#run-evidence) · [How to run](#how-to-run)**
+Then run `tests/sql_validation_checks.sql` (all rows PASS) and fill `tests/test_sql_results.md`.
 
-<img src="assets/stats_3d.svg" alt="Project stats" width="100%"/>
+## Before running
+- Gold already exists in `03-curated/{fact_sales,dim_product,dim_customer,dim_store,dim_date}/` (`docs/dimensional_model_documentation.md`, section 7).
+- Access: the workspace managed identity and the team already hold *Storage Blob Data Contributor* (`docs/security.md`).
+- `01`: the master-key password is generated at run time. Nothing to type, nothing to commit.
+- Before `04`, confirm the Parquet schema once per folder (command in the header of `04`).
+- If Studio complains about `GO`, run each block between `GO` lines separately.
 
-</div>
+## Design notes
+- `Dim_Customer` has one row per `customer_unique_id` and **no** `customer_id` column.
+- Views keep Gold column names (snake_case) and add: `year_month`, `year_quarter` (dim_date), `customer_region` / `store_region` (derived from the Brazilian state code), `sales_with_freight` (fact).
+- DB collation is BIN2 (case-sensitive): `category` is normalised so `unknown` and `Unknown` become one `Unknown`.
+- Unknown member rows (key `-1`) are kept; Gold currently has 0 fact rows pointing to them.
+- A store is a seller, revenue = item price (decisions 1 and 2 in the dimensional model documentation).
 
-<a id="overview"></a>
-<img src="assets/h_overview.svg" alt="Overview" width="100%"/>
-
-End-to-end data engineering project on Microsoft Azure. The Olist Brazilian e-commerce dataset lands as raw CSV files in an ADLS Gen2 data lake, is profiled and transformed into a governed Silver layer with PySpark on Azure Synapse Analytics, and is published as a Gold star schema in `03-curated`.
-
-Team project (DEPI), 6 members. Work in progress.
-
-<a id="architecture"></a>
-<img src="assets/h_architecture.svg" alt="Architecture" width="100%"/>
-
-<img src="assets/flow_3d.svg" alt="Data flow from Olist CSV through Bronze, Silver and Gold" width="100%"/>
-
-- **Storage:** ADLS Gen2 account `stretaildatalake01` (hierarchical namespace on), container `retail-data`, resource group `rg-retail-data-platform` (Poland Central).
-- **Zones:** `01-raw` (Bronze), `02-processed` (Silver, parquet), `04-quarantine` (rejected records with reason codes), `05-audit` (profiling, reconciliation and data-quality results), `03-curated` (Gold star schema, parquet).
-- **Compute:** Synapse workspace `synapse-retail-mwd`, Spark pool `sparkretail` (Small, auto-pause after 5 minutes).
-- **Access:** the workspace managed identity holds Storage Blob Data Contributor on the container. No account keys or SAS tokens are stored in this repository.
-
-<a id="layers"></a>
-<img src="assets/h_layers.svg" alt="Layers" width="100%"/>
-
-<img src="assets/layers_3d.svg" alt="Bronze, Silver and Gold layers" width="100%"/>
-
-Silver conventions (`docs/data/silver_data_contract_en.md`):
-
-- Grain of the fact tables is the order item. Dim_Customer is keyed on `customer_unique_id`. The stores dimension comes from sellers.
-- IDs are never case-changed. Silver tables are partitioned by `batch_date`.
-- 775 orders without items are kept in Silver `orders` (Gold excludes them).
-- A missing product category becomes `unknown` (610 products at source).
-- `geolocation` and `order_reviews` are pending team agreement and are not processed (`ALLOW_PENDING` stays `False`).
-
-<a id="dataset"></a>
-<img src="assets/h_dataset.svg" alt="Dataset" width="100%"/>
-
-Olist Brazilian E-Commerce Public Dataset (Kaggle): 9 CSV files, about 100k orders (2016-2018). License CC BY-NC-SA 4.0. The full files are not in this repository; they come from Kaggle and live in `01-raw/`. File list and expected row counts: `data/README.md`.
-
-<a id="star-schema"></a>
-<img src="assets/h_star.svg" alt="Star schema" width="100%"/>
-
-<img src="assets/star_3d.svg" alt="Gold layer star schema" width="100%"/>
-
-<a id="design-choices"></a>
-<img src="assets/h_design.svg" alt="Design choices" width="100%"/>
-
-| Decision | Why |
-|---|---|
-| **Grain is the order item** | One row per item is the most detailed grain the data supports and keeps products and sellers per row. The 775 orders with no items stay in Silver and are excluded later in Gold. |
-| **Rejected rows go to quarantine, not deletion** | Every Bronze row ends in exactly one place, Silver or Quarantine (`Input = Valid + Rejected`), with a `rejection_reason` code. |
-| **Idempotent writes with a `batch_date` partition** | Re-running a batch overwrites only that partition, so repeated runs never duplicate data. |
-| **Quality gates stop the run on FAIL** | A FAIL breaks a contract rule and stops the run. A WARN (for example, 9 zero-value payments) is reported without rejecting rows. |
-| **Managed Identity, no keys or SAS tokens** | No secret exists in notebooks or in this repository. |
-| **Bronze is read-only** | Raw files stay the source of truth and any batch can be re-run. |
-| **Separate audit zone** | Ingestion validation, profiling, reconciliation and quality results are written to `05-audit` per entity and batch. |
-
-<a id="run-evidence"></a>
-<img src="assets/h_evidence.svg" alt="Run evidence" width="100%"/>
-
-Latest full run (2026-11-29, batch `2026-01-01`): all 7 active entities processed end to end, rejected = 0 everywhere, all data-quality checks PASS, one WARN (9 zero-value payments in `order_payments`). Screenshots below are from `docs/run_results/` (00 covers the 9 source files; 01 to 03 show the `orders` entity).
-
-Gold (2026-11-30, batch `2026-01-01`): notebook `04_silver_to_gold.ipynb` built the star schema into `03-curated` (`fact_sales` 112,108 rows, 0 rows pointing to an Unknown dimension key) and `05_gold_reconciliation_tests.ipynb` passed all checks: `fact_sales` row count equals valid Silver `order_items` (112,108), revenue 13,496,408.43 and freight 2,241,259.09 match Silver.
-
-<img src="assets/evidence_3d.svg" alt="Synapse run evidence" width="100%"/>
-
-<a id="how-to-run"></a>
-<img src="assets/h_run.svg" alt="How to run" width="100%"/>
-
-Prerequisites (Azure portal, resource group `rg-retail-data-platform`):
-
-1. Storage account `stretaildatalake01` (ADLS Gen2) with container `retail-data`.
-2. Synapse workspace `synapse-retail-mwd` and Spark pool `sparkretail`.
-3. Role assignment: the workspace managed identity holds Storage Blob Data Contributor.
-4. The 9 Olist CSV files uploaded to `01-raw/<group>/`.
-5. The notebooks from `notebooks/` imported into Synapse Studio and attached to `sparkretail`.
-
-<img src="assets/pipeline_3d.svg" alt="Notebook run order" width="100%"/>
-
-| Parameter | Meaning | Current value |
-|---|---|---|
-| `ENTITY` | Entity to process, one per run | `orders`, `order_items`, `order_payments`, `customers`, `products`, `sellers`, `product_category_translation` |
-| `BATCH_DATE` | Batch identifier for `batch_date=` partitions | `2026-01-01` |
-| `ALLOW_PENDING` | Keep `False` until the team agrees on `geolocation` and `order_reviews` | `False` |
-| `ABFSS_ACCOUNT`, `ABFSS_CONTAINER` | Storage account and container | `stretaildatalake01`, `retail-data` |
-
-<a id="security"></a>
-<img src="assets/h_security.svg" alt="Validation and security" width="100%"/>
-
-- `pipelines/ingestion/validate_ingestion.py` checks per-file row counts of the 9 CSVs against `data/README.md` and writes a JSON log per run.
-- No secrets in this repository. Cloud access runs through the Synapse managed identity. Details: `docs/security.md`.
-- Budget `retail-budget` (20 USD/month, resource group scope, email alerts at 50, 80 and 100 percent) notifies but does not cap spend. The Spark pool auto-pauses after 5 idle minutes.
-  
-Documentation:
-
-- [Data lineage](docs/lineage.md): Bronze to Silver to Gold flow, notebooks, paths and keys, with diagrams.
-- [Business insights](docs/insights.md): five queries over the Gold tables, with results.
-- [Cost report](docs/cost_report.md): Azure spend, cost drivers and controls.
-- [Pipeline monitoring](docs/monitoring.md): how to check the health of a batch with the health check notebook.
-- [Incremental loading](docs/incremental_loading.md): how batches are handled today and a design for incremental loads (not implemented).
-- [Architecture decision records](docs/adr/README.md): the main design decisions and their reasons.
-- [Security overview](docs/security.md), [dimensional model](docs/dimensional_model_documentation.md) and [run results](docs/run_results/README.md).
-
-Repository layout:
-
-```
-data/sample/                        first 100 rows of each source CSV
-docs/                               data contract, dictionary, security, run evidence, lineage, insights, cost report, ADRs
-notebooks/                          Synapse notebooks 00 to 07
-pipelines/ingestion/                ingestion validation script and JSON run logs
-sql/                                reserved
-```
-
-<a id="status"></a>
-<img src="assets/h_status.svg" alt="Status" width="100%"/>
-
-<img src="assets/status_3d.svg" alt="Project status" width="100%"/>
+## Power BI (Member 6B)
+Server `synapse-retail-mwd-ondemand.sql.azuresynapse.net` | Database `retail_dw` | Import mode | read only `bi.vw_*`.
