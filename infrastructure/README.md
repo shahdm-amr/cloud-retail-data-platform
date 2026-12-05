@@ -34,15 +34,9 @@ does not create them as resources in the group:
 ## 2. Identity and access
 
 Access has two layers: management plane (who can change resources) and data
-plane (who can read and write the data).
-
-| Role | Assigned to | Scope | Purpose |
-| --- | --- | --- | --- |
-| Owner | 1 user, the project owner | Subscription | Full control of the subscription |
-| Contributor | 5 team members | Resource group, inherited | Manage the resources |
-| Storage Blob Data Contributor | 6 team members | Resource group, inherited, or the storage account | Read and write data in the lake |
-| Storage Blob Data Contributor | Managed identity of `synapse-retail-mwd` | Storage account | Lets Spark read and write ADLS Gen2 without credentials |
-| User Access Administrator | 1 university administrator | Root, inherited | Managed by the institution |
+plane (who can read and write the data). The role matrix is in
+`permissions_matrix.md` in this folder, as the single copy, so nothing about
+roles is repeated here.
 
 Notebooks reach the lake over ABFSS with the workspace managed identity. No
 account keys, connection strings or SAS tokens are stored in this repository
