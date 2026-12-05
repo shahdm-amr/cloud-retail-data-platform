@@ -4,15 +4,7 @@ Scope: Azure resources of the Cloud Retail Data Platform (resource group `rg-ret
 
 ## 1. Identity and access
 
-Access follows two layers: management-plane roles (who can manage the resources) and data-plane roles (who can read and write data).
-
-| Role | Assigned to | Scope | Purpose |
-|---|---|---|---|
-| Owner | 1 user (project owner) | Subscription | Full control of the subscription |
-| Contributor | 5 team members | Resource group (inherited) | Manage resources |
-| Storage Blob Data Contributor | 6 team members | Resource group (inherited) or this resource | Read and write data in the lake |
-| Storage Blob Data Contributor | Managed identity of `synapse-retail-mwd` | Storage account | Lets Spark notebooks read and write ADLS Gen2 without credentials |
-| User Access Administrator | 1 university administrator | Root (inherited) | Managed by the institution |
+Access follows two layers: management-plane roles (who can manage the resources) and data-plane roles (who can read and write data). The role matrix, both layers, is kept in one place: `infrastructure/permissions_matrix.md`. It is not repeated here, so there is only one copy to keep current.
 
 Notebooks access the lake through ABFSS with the workspace Managed Identity. No account keys or SAS tokens are stored in the notebooks.
 
