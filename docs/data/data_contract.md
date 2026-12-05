@@ -21,6 +21,7 @@ customers: customer_id | orders: order_id | order_items: (order_id, order_item_i
 - Fact grain: one row per order item (order_id + order_item_id).
 - Dim_Customer is built on customer_unique_id.
 - Orders without items (775, non-completed statuses) are excluded from Fact_Sales.
+- Canceled orders are excluded from Fact_Sales: 542 items belonging to 461 canceled orders. Fact_Sales has 112,108 rows (see `docs/dimensional_model_documentation.md`, decision 3).
 - Missing product_category_name → `unknown`.
 - Missing translations added manually: pc_gamer → pc_gamer, portateis_cozinha_e_preparadores_de_alimentos → portable_kitchen_food_preparers.
 - Net Sales = item price. `freight_value` is a separate column (see section 7, item 1).
