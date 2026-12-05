@@ -90,7 +90,7 @@ Results at a glance (all values come from the documents in the right column):
 | Revenue and freight in Gold | R$ 13,496,408.43 and R$ 2,241,259.09 | `docs/insights.md`, `powerbi/tests/test_sql_results.md` |
 | Distinct orders, average order value | 98,205 orders, R$ 137.43 | `powerbi/tests/test_sql_results.md` |
 | Power BI dashboard vs Gold (2026-12-03) | 5 of 5 SQL checks match | `powerbi/tests/test_sql_results.md` |
-| Azure spend, resource group (2026-12-01 reading) | 10.98 USD, budget 20 USD | `docs/cost_report.md` |
+| Azure spend, resource group (2026-12-05 reading) | 3.72 USD for December to date, budget 20 USD | `docs/cost_report.md` |
 
 Latest full run (2026-11-29, batch `2026-01-01`): all 7 active entities processed end to end, rejected = 0 everywhere, all data-quality checks PASS, one WARN (9 zero-value payments in `order_payments`). Screenshots below are from `docs/run_results/` (00 covers the 9 source files; 01 to 03 show the `orders` entity).
 
@@ -132,8 +132,8 @@ Prerequisites (Azure portal, resource group `rg-retail-data-platform`):
 - `pipelines/ingestion/validate_ingestion.py` checks per-file row counts of the 9 CSVs against `data/README.md` and writes a JSON log per run. Local setup: `pip install -r requirements.txt` (`pandas`; the two `azure-*` packages are only needed for `--mode cloud`). Tests: `pip install pytest pandas`, then `python -m pytest tests -q`.
 - No secrets in this repository. Cloud access runs through the Synapse managed identity. Details: `docs/security.md`.
 - Budget `retail-budget` (20 USD/month, resource group scope, email alerts at 50, 80 and 100 percent) notifies but does not cap spend. The Spark pool auto-pauses after 5 idle minutes.
-- Spend is tracked in `docs/cost_report.md`. The latest reading is 10.98 USD for the resource group (2026-12-01, a snapshot, not a live value).
-- GitHub Actions runs read-only checks on every push and pull request: notebooks are valid JSON, the ingestion script compiles and no notebook or script holds a machine-specific path, the ingestion validator passes its pytest suite in `tests/`, no secrets, README links and assets exist (`.github/workflows/ci.yml`).
+- Spend is tracked in `docs/cost_report.md`. The latest reading is 3.72 USD for December 2026 to date at resource group scope (2026-12-05, actual cost); 2.00 USD of it is the dedicated SQL pool resumed for about 1.3 hours for the 2026-12-04 load run, and the pool is paused again. The earlier 10.98 USD was the full November 2026 total read on 2026-12-01, so it is a month total and not comparable with the month-to-date figure.
+- GitHub Actions runs read-only checks on every push and pull request: notebooks are valid JSON, the ingestion script compiles and no notebook or script holds a machine-specific path, the three pytest suites in `tests/` pass (55 tests: schema, data quality, ingestion validator), no secrets, README links and assets exist (`.github/workflows/ci.yml`).
 
 Documentation:
 
@@ -143,10 +143,12 @@ Documentation:
 - [Cost report](docs/cost_report.md): Azure spend, cost drivers and controls.
 - [Pipeline monitoring](docs/monitoring.md): how to check the health of a batch with the health check notebook.
 - [Pipeline documentation](pipelines/pipeline_documentation.md): ingestion validation and the Synapse orchestration pipeline `pl_retail_end_to_end`.
+- [Reports](reports/data_quality_report.md): the data-quality report for the 7 active entities; [execution report](reports/execution_report.md): what was built and executed, in order, with the recorded result and evidence of each run.
 - [Incremental loading](docs/incremental_loading.md): how batches are handled today and a design for incremental loads (not implemented).
 - [Power BI report](powerbi/README.md): dashboard on the Gold star schema, with model notes and QA checks. SQL reconciliation results: [test results](powerbi/tests/test_sql_results.md).
 - [Architecture decision records](docs/adr/README.md): the main design decisions and their reasons.
 - [Security overview](docs/security.md), [dimensional model](docs/dimensional_model_documentation.md) and [run results](docs/run_results/README.md).
+- [Permissions matrix](infrastructure/permissions_matrix.md): which identity holds which role on which Azure resource, and why each is the minimum.
 - [Delta Lake demo](notebooks/08_delta_lake_demo.ipynb): a Delta copy of Gold `fact_sales` with `OPTIMIZE ... ZORDER BY (date_key)` and its history; production Gold stays Parquet (ADR 0009).
 - [Dedicated pool load](sql/07_dedicated_pool_load.sql): the CTAS load of the 5 Gold tables into `sqlpoolretail`, which stays paused (ADR 0010).
 
@@ -163,7 +165,7 @@ pipelines/                          pipeline documentation (ingestion and orches
 pipelines/ingestion/                ingestion validation script and JSON run logs
 powerbi/                            Power BI report, screenshot and QA checks
 sql/                                SQL scripts: serverless database, external tables, bi views, queries, checks, dedicated pool load
-tests/                              pytest suite for the ingestion validator
+tests/                              pytest suites: schema, data quality, ingestion validator
 ```
 
 <a id="status"></a>
