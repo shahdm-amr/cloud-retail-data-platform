@@ -1,0 +1,296 @@
+{
+    "name": "pl_retail_end_to_end",
+    "properties": {
+        "activities": [
+            {
+                "name": "00 validate ingestion",
+                "type": "SynapseNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "00_validate_ingestion",
+                        "type": "NotebookReference"
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "02 bronze to silver",
+                "type": "SynapseNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "00 validate ingestion",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "02_bronze_to_silver",
+                        "type": "NotebookReference"
+                    },
+                    "parameters": {
+                        "ENTITY": {
+                            "value": "orders",
+                            "type": "string"
+                        },
+                        "BATCH_DATE": {
+                            "value": "2026-01-01",
+                            "type": "string"
+                        }
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "03 data quality",
+                "type": "SynapseNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "02 bronze to silver",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "03_data_quality",
+                        "type": "NotebookReference"
+                    },
+                    "parameters": {
+                        "ENTITY": {
+                            "value": "orders",
+                            "type": "string"
+                        },
+                        "BATCH_DATE": {
+                            "value": "2026-01-01",
+                            "type": "string"
+                        }
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "04 silver to gold",
+                "type": "SynapseNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "03 data quality",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "04_silver_to_gold",
+                        "type": "NotebookReference"
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "05 gold reconciliation",
+                "type": "SynapseNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "04 silver to gold",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "05_gold_reconciliation_tests",
+                        "type": "NotebookReference"
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "06 business insights",
+                "type": "SynapseNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "05 gold reconciliation",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "06_business_insights",
+                        "type": "NotebookReference"
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "07 pipeline health",
+                "type": "SynapseNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "06 business insights",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "07_pipeline_health",
+                        "type": "NotebookReference"
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            }
+        ],
+        "annotations": [],
+        "lastPublishTime": "2026-12-05T14:51:21Z"
+    },
+    "type": "Microsoft.Synapse/workspaces/pipelines"
+}
