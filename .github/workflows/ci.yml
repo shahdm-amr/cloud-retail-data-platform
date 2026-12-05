@@ -68,6 +68,11 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
+      - name: Python tests (pytest)
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet pytest pandas
+          python3 -m pytest tests -q
+
       - name: No secrets in the repository
         run: |
           python3 - <<'PY'
