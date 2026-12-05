@@ -129,11 +129,11 @@ Prerequisites (Azure portal, resource group `rg-retail-data-platform`):
 <a id="security"></a>
 <img src="assets/h_security.svg" alt="Validation and security" width="100%"/>
 
-- `pipelines/ingestion/validate_ingestion.py` checks per-file row counts of the 9 CSVs against `data/README.md` and writes a JSON log per run. Local setup: `pip install -r requirements.txt` (`pandas`; the two `azure-*` packages are only needed for `--mode cloud`).
+- `pipelines/ingestion/validate_ingestion.py` checks per-file row counts of the 9 CSVs against `data/README.md` and writes a JSON log per run. Local setup: `pip install -r requirements.txt` (`pandas`; the two `azure-*` packages are only needed for `--mode cloud`). Tests: `pip install pytest pandas`, then `python -m pytest tests -q`.
 - No secrets in this repository. Cloud access runs through the Synapse managed identity. Details: `docs/security.md`.
 - Budget `retail-budget` (20 USD/month, resource group scope, email alerts at 50, 80 and 100 percent) notifies but does not cap spend. The Spark pool auto-pauses after 5 idle minutes.
 - Spend is tracked in `docs/cost_report.md`. The latest reading is 10.98 USD for the resource group (2026-12-01, a snapshot, not a live value).
-- GitHub Actions runs read-only checks on every push and pull request: notebooks are valid JSON, the ingestion script compiles and no notebook or script holds a machine-specific path, no secrets, README links and assets exist (`.github/workflows/ci.yml`).
+- GitHub Actions runs read-only checks on every push and pull request: notebooks are valid JSON, the ingestion script compiles and no notebook or script holds a machine-specific path, the ingestion validator passes its pytest suite in `tests/`, no secrets, README links and assets exist (`.github/workflows/ci.yml`).
 
 Documentation:
 
@@ -157,11 +157,13 @@ Repository layout:
 assets/                             README images
 data/sample/                        first 100 rows of each source CSV
 docs/                               data contract, dictionary, security, run evidence, lineage, insights, cost report, ADRs
+infrastructure/                     Azure resource inventory and access record
 notebooks/                          Synapse notebooks 00 to 08
 pipelines/                          pipeline documentation (ingestion and orchestration)
 pipelines/ingestion/                ingestion validation script and JSON run logs
 powerbi/                            Power BI report, screenshot and QA checks
 sql/                                SQL scripts: serverless database, external tables, bi views, queries, checks, dedicated pool load
+tests/                              pytest suite for the ingestion validator
 ```
 
 <a id="status"></a>
