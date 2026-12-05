@@ -103,9 +103,10 @@ Each run of the script writes `pipelines/ingestion/ingestion_log_<run_id>.json`,
 |---|---|---|---|
 | 20261123T151436Z | local (old script version) | 9 | 9 SUCCESS |
 | 20261129T130437Z | local (new script) | 9 | 9 SUCCESS |
-| notebook 00, 2026-11-29 18:13 UTC | cloud (`01-raw/`, Synapse) | 9 | 9 of 9 PASS |
+| notebook 00, 2026-11-29 18:13 UTC | cloud (`01-raw/`, Synapse) | 9 | 37 checks PASS, 0 WARN, 0 FAIL |
+| pipeline run `04a10cef`, 2026-12-04 | cloud (Synapse pipeline, first activity is notebook 00) | 9 | Activity Succeeded |
 
-The local runs confirm that the original files match the profiling numbers. The notebook run confirms that the files in Bronze match the original files: all 9 are present and not empty, all row counts equal the expected values, and all headers match `source_schema.md`. Evidence: the log files in `pipelines/ingestion/` and the screenshots `00_validation_summary.png`, `00_validation_checks.png` and `00_validation_session.png` in `docs/run_results/`.
+The local runs confirm that the original files match the profiling numbers. The notebook run confirms that the files in Bronze match the original files: all 9 are present and not empty, all row counts equal the expected values, and all headers match `source_schema.md`. Evidence: the log files in `pipelines/ingestion/` and the screenshots `00_validation_summary.png`, `00_validation_checks.png`, `00_validation_session.png` and `pipeline_run_monitor.png` in `docs/run_results/`.
 
 ## 9. Deviations from the original plan
 
