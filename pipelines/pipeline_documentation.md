@@ -112,7 +112,7 @@ The local runs confirm that the original files match the profiling numbers. The 
 
 | Plan | Actual | Reason / status |
 |---|---|---|
-| Ingestion Pipeline: Synapse Copy Data activity | Validation script and Synapse notebook | No Copy Data pipeline was built. Orchestrating all stages in one Synapse pipeline (Phase 7) is done: `pl_retail_end_to_end`, see section 12. Ingestion itself stays a manual upload followed by validation. |
+| Ingestion Pipeline: Synapse Copy Data activity | Validation script and Synapse notebook | Orchestrating all stages in one Synapse pipeline (Phase 7) is done: `pl_retail_end_to_end`, see section 12, with a successful run on 2026-12-04. The Copy Data activity in the plan was not built: ingestion itself stays a manual upload followed by validation. |
 | Upload by Member 2 | Upload by Member 4 | Agreed in the team. Member 2 verifies the upload. |
 | Ingestion metadata in `05-audit/ingestion/` | Notebook results in `05-audit/data_quality/ingestion_validation/`, script logs in `pipelines/ingestion/` | The folder name differs from the plan. |
 
@@ -124,7 +124,7 @@ The local runs confirm that the original files match the profiling numbers. The 
 
 ## 11. Open items
 
-- [x] Decided on 2026-12-04: the Phase 7 pipeline runs validation (notebook 00) but no ingestion step. Ingestion stays a manual upload followed by validation. See section 12.
+- [x] Closed on 2026-12-04: the Phase 7 pipeline runs validation (notebook 00) but no ingestion step. Ingestion stays a manual upload followed by validation. See section 12; run `04a10cef` on 2026-12-04 completed with all 7 activities Succeeded.
 
 ## 12. Orchestration pipeline (Phase 7)
 
