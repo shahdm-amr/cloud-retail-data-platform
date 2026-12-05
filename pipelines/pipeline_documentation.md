@@ -144,4 +144,4 @@ Runs so far:
 | `5054ed65` (first attempt) | 2026-12-04 | Failed at notebook 01 (Part 2 local pandas code, FileNotFoundError). 01 was removed from the pipeline afterwards. |
 | `04a10cef-fd6e-4d24-8866-43ac9b012da1` | 2026-12-04 | Succeeded. All 7 activities: 00 3m33s, 02 1m48s, 03 1m48s, 04 2m4s, 05 2m4s, 06 1m33s, 07 1m34s (about 14.5 minutes end to end). |
 
-Cost: the pipeline object itself costs nothing and there is no new always-on resource. The cost of a run is the Spark session time on `sparkretail`, which auto-pauses after 5 idle minutes. The per-activity-run orchestration charge applies on top; its exact unit price is not verified here. Measured spend is tracked in `docs/cost_report.md`.
+Cost: the pipeline object itself costs nothing and there is no new always-on resource. The cost of a run is the Spark session time on `sparkretail`, which auto-pauses after 5 idle minutes. The per-activity-run orchestration charge applies on top; the workspace resource itself shows 0.02 USD in Cost analysis for December 2026 to date, which is consistent with that charge but too small to derive a unit price from. Measured spend is tracked in `docs/cost_report.md`.
