@@ -28,3 +28,7 @@ A workflow, `.github/workflows/ci.yml`, runs on every pull request and every pus
 ## Amendment 2026-12-04
 
 The workflow now runs four checks, not three: "the ingestion script compiles and no notebook or script holds a machine-specific path" was added after this record was written. The decision (read-only, no secrets, no deployment) is unchanged.
+
+## Amendment 2026-12-05
+
+The workflow now runs five checks, not four: a pytest suite in `tests/` runs after the compile step and before the secret scan. It covers the ingestion validator: the file table and blob paths, row-count match, mismatch and unreadable-file cases, the audit fields and JSON log, the exit codes, and the script guard. The suite is offline and needs no Azure credentials, so the decision (read-only, no secrets, no deployment) is unchanged. Cost is unchanged: public repository runners stay free, and the job takes about 15 seconds longer.
