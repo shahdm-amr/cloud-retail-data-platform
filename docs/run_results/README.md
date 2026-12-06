@@ -4,6 +4,8 @@ Evidence of successful runs on Azure Synapse (Spark pool `sparkretail`).
 
 Scope: entity `orders` unless a section says otherwise, batch date `2026-01-01`.
 
+Section numbers follow the notebook numbers. There is no section 06 or 07 because notebooks 06 and 07 have no screenshot of their own: their results are copied into `docs/insights.md` (notebook 06) and `docs/monitoring.md` (notebook 07), and both ran as activities in the pipeline run shown in `pipeline_run_monitor.png`. Section 09 is the dedicated SQL pool load (`sql/07_dedicated_pool_load.sql`), not a notebook.
+
 ## 00 - Validate Ingestion
 
 Run scope: entity `orders`, batch date `2026-01-01`.
