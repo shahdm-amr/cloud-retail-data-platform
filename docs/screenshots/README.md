@@ -9,7 +9,7 @@ Each image below shows one part of the Azure environment this project runs on, a
 | 03-storage-account.jpg | Storage account stretaildatalake01: hierarchical namespace Enabled, StorageV2, locally redundant, TLS 1.2 | ADLS Gen2 is enabled, which the Bronze/Silver/Gold layout depends on |
 | 04-containers.jpg | The retail-data container with 01-raw through 05-audit, plus 06-tmp and synapse | The medallion folder layout is in place |
 | 05-spark-pool.jpg | Spark pool sparkretail: Small (4 vCores / 32 GB), automatic pausing enabled, 5 minutes idle | The pool is sized for cost control and stops when idle |
-| 06-synapse-workspace.jpg | Synapse workspace overview with its managed identity object ID and the ADLS Gen2 endpoint | The workspace has a managed identity and is bound to the data lake |
+| 06-synapse-workspace.jpg | Synapse workspace overview with its managed identity and the ADLS Gen2 endpoint | The workspace has a managed identity and is bound to the data lake |
 | 07-budget.jpg | Budget retail-budget: 20 USD per month, alerts at 50, 80 and 100 percent | A cost guardrail exists and warns before the budget is exhausted |
 | 08-cost-analysis.jpg | Cost analysis for the last 30 days: 3.87 USD incurred, with a 47.73 USD forecast | Current spend against the budget above. The forecast projects the first four days of one-off setup across the whole month; see docs/cost_report.md |
 | 09-iam-role-assignments.jpg | synapse-retail-mwd as a managed identity holding Storage Blob Data Contributor at the storage account scope | The workspace reads and writes the lake without keys or secrets |
