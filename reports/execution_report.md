@@ -26,12 +26,13 @@ Sources for this report: `docs/run_results/README.md`,
 | Spark pool | `sparkretail`, Small, auto-pause after 5 idle minutes (ADR 0006) | `infrastructure/README.md` |
 | Dedicated SQL pool | `sqlpoolretail`, DW100c, kept paused (ADR 0010) | `infrastructure/README.md` |
 | Access | Managed identity, no keys or SAS tokens (ADR 0002) | `docs/security.md` |
-| Budget | `retail-budget`, 20 USD monthly, email alerts only, created 2026-11-30 | `docs/security.md` section 3 |
+| Budget | `retail-budget`, 20 USD monthly, email alerts only, created 2026-11-01 | `docs/security.md` section 3 |
 
 ## 3. Timeline of executed work
 
 | Date | What was executed | Recorded result | Evidence |
 |---|---|---|---|
+| 2026-11-01 | Budget `retail-budget` created | 20 USD monthly, alerts at 50, 80 and 100 percent, notification only | `docs/security.md` section 3 |
 | 2026-11-23 | Ingestion validation script, local mode, run `20261123T151436Z` | 9 of 9 files SUCCESS | `pipelines/ingestion/ingestion_log_20261123T151436Z.json`; pipeline documentation section 8 |
 | 2026-11-29 | Ingestion validation script, local mode, run `20261129T130437Z` | 9 of 9 files SUCCESS | `pipelines/ingestion/ingestion_log_20261129T130437Z.json` |
 | 2026-11-29, 18:13 UTC | Notebook 00, validate ingestion, on Synapse | 37 checks PASS, 0 WARN, 0 FAIL, all 9 files present | run results section 00 |
@@ -39,7 +40,6 @@ Sources for this report: `docs/run_results/README.md`,
 | Date not stated in the source | Notebook 01, data profiling of `orders` | 99,441 rows, 8 columns, 0 referential integrity violations, 775 orders without items | run results section 01 |
 | 2026-11-30 | Notebook 04, Silver to Gold, production build | `fact_sales` 112,108 rows, 0 rows pointing to an Unknown dimension key | run results section 04 |
 | 2026-11-30 | Notebook 05, Gold reconciliation | every check PASS, revenue and freight match Silver to the cent | run results section 05 |
-| 2026-11-30 | Budget `retail-budget` created | 20 USD monthly, alerts at 50, 80 and 100 percent, notification only | `docs/security.md` section 3 |
 | 2026-12-03 | Five SQL checks in serverless SQL, database `retail_dw`, against the Power BI dashboard | 5 of 5 match | `powerbi/tests/test_sql_results.md`, run log |
 | 2026-12-04 | Serverless SQL, Check 1, Core KPIs | revenue 13,496,408.43, freight 2,241,259.09, 98,205 orders, average order value 137.43, 112,108 items | run results, "Serverless SQL" |
 | 2026-12-04 | Pipeline `pl_retail_end_to_end`, run `04a10cef` | all 7 activities Succeeded, about 14.5 minutes end to end | run results, "Pipeline run"; pipeline documentation section 12 |
