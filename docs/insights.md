@@ -53,6 +53,7 @@ What it shows:
 
 - Revenue and orders grow strongly from early 2017 to the peak in November 2017 (7,421 orders, 1,003,862.14 revenue), then stay between 742,183.79 (December 2017) and 993,592.98 (April 2018) a month through August 2018.
 - September 2016, October 2016, December 2016 and September 2018 are edge months of the extract: 2, 296, 1 and 1 orders. They should not be read as trends.
+- November 2016 has no rows in `fact_sales`, so the table has no line for it. The columns above add up to the Gold totals, so no month with data is missing.
 - Average order value moves in a narrow band, 124.76 (July 2017) to 157.15 (October 2016); from March 2017 it stays between 124.76 and 148.86.
 - Freight is about 16.6 percent of revenue over the whole period (2,241,259.09 of 13,496,408.43).
 
@@ -166,7 +167,7 @@ Result (copied from the notebook output, run on 2026-11-30). The notebook displa
 | approved | 3 | 0.00 | 209.60 | less than 0.01 | 31.48 | 15.02 |
 | Total | 112,108 | 100.00 | 13,496,408.43 | 100.00 | 2,241,259.09 | 16.61 |
 
-Checks: the items add up to 112,108 and the freight to 2,241,259.09, equal to the Gold totals. The freight percentage of every status equals freight divided by revenue, rounded to 2 decimals. The total freight percentage is calculated from the two totals.
+Checks: the items add up to 112,108 and the freight to 2,241,259.09, equal to the Gold totals. The freight percentage of every status equals freight divided by revenue, rounded to 2 decimals. The total freight percentage is calculated from the two totals. The share of items column rounds to 100.01 because each row is rounded separately; the Total row is the exact figure.
 
 What it shows:
 
