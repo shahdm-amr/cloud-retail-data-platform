@@ -2,7 +2,7 @@
 
 Evidence of successful runs on Azure Synapse (Spark pool `sparkretail`).
 
-Scope: entity `orders`, batch date `2026-01-01`.
+Scope: entity `orders` unless a section says otherwise, batch date `2026-01-01`.
 
 ## 00 - Validate Ingestion
 
