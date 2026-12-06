@@ -26,3 +26,18 @@ The project runs on an Azure for Students subscription with limited credit. The 
 
 - `README.md` (Compute, Security and cost), `docs/security.md` section 3.
 - `docs/cost_report.md`.
+
+## Amendment 2026-12-06: budget date and pool configuration
+
+The decision text above records the budget as created on 2026-11-30. The budget
+page shows 11/1/2026 as its creation date, which is earlier than any run
+recorded in this repository. The amount, the monthly reset, the 50, 80 and 100
+percent alerts and the absence of an action group are unchanged, so the
+consequences above still hold; only the sentence "after the first Spark sessions
+had run" no longer applies.
+
+The pool is Memory Optimized, node size Small (4 vCores, 32 GB), autoscale
+disabled on 3 nodes, and each pipeline activity enables dynamic allocation
+between 1 and 2 executors.
+
+The decision text is left as written; this note records the corrections.
