@@ -105,6 +105,8 @@ Result matches Gold: revenue 13,496,408.43, freight 2,241,259.09, orders 98,205,
 
 ## Pipeline run (pl_retail_end_to_end)
 
+Run scope: the whole pipeline, all 7 activities, batch date `2026-01-01`.
+
 Run ID `04a10cef-fd6e-4d24-8866-43ac9b012da1`, 2026-12-04, triggered by hand. All 7 activities Succeeded: notebooks 00 and 02 to 07.
 
 | Screenshot | What it shows |
