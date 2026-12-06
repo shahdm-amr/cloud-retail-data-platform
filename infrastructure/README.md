@@ -91,6 +91,7 @@ describe the environment, and they are already public in the README.
 
 ## 7. Related documents
 
+- `configuration_template.md`: every setting, with the value this project uses and where it is proven.
 - `docs/security.md`: the full security write-up, section by section.
 - `docs/cost_report.md`: cost readings and the controls that keep them low.
 - `docs/adr/0002-managed-identity-no-secrets.md`: why there are no secrets.
