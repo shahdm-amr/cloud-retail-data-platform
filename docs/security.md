@@ -1,6 +1,6 @@
 # Security Overview
 
-Scope: Azure resources of the Cloud Retail Data Platform (resource group `rg-retail-data-platform`, storage account `stretaildatalake01`, Synapse workspace `synapse-retail-mwd`). Settings below were verified in the Azure portal on 2026-11-29, except the budget in section 3, which was created on 2026-11-30.
+Scope: Azure resources of the Cloud Retail Data Platform (resource group `rg-retail-data-platform`, storage account `stretaildatalake01`, Synapse workspace `synapse-retail-mwd`). Settings below were verified in the Azure portal on 2026-11-29, except the budget in section 3, which was created on 2026-11-01.
 
 ## 1. Identity and access
 
@@ -23,7 +23,7 @@ Notebooks access the lake through ABFSS with the workspace Managed Identity. No 
 
 ## 3. Cost and abuse protection
 
-A monthly budget (`retail-budget`, 20 USD, resource group scope) emails the owner when actual cost reaches 50, 80 and 100 percent of the limit. It was created on 2026-11-30. It sends notifications only, has no action group and does not stop resources.
+A monthly budget (`retail-budget`, 20 USD, resource group scope) emails the owner when actual cost reaches 50, 80 and 100 percent of the limit. It was created on 2026-11-01. It sends notifications only, has no action group and does not stop resources.
 
 ## 4. Known limitations and recommended hardening
 
@@ -34,3 +34,4 @@ This project runs on an Azure for Students subscription, so the current setup fa
 3. Apply least privilege: replace broad Contributor roles with narrower roles per member.
 4. Review role assignments regularly and remove access when a member leaves the project.
 5. Enable Microsoft Defender for Cloud for the storage account.
+
