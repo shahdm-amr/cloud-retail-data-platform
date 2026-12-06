@@ -11,7 +11,7 @@ Each image below shows one part of the Azure environment this project runs on, a
 | 05-spark-pool.jpg | Spark pool sparkretail: Small (4 vCores / 32 GB), automatic pausing enabled, 5 minutes idle | The pool is sized for cost control and stops when idle |
 | 06-synapse-workspace.jpg | Synapse workspace overview with its managed identity and the ADLS Gen2 endpoint | The workspace has a managed identity and is bound to the data lake |
 | 07-budget.jpg | Budget retail-budget: 20 USD per month, alerts at 50, 80 and 100 percent | A cost guardrail exists and warns before the budget is exhausted |
-| 08-cost-analysis.jpg | Cost analysis for the last 30 days: 3.87 USD incurred, with a 47.73 USD forecast | Current spend against the budget above. The forecast projects the first four days of one-off setup across the whole month; see docs/cost_report.md |
+| 08-cost-analysis.jpg | Cost analysis, time range Last 30 days, chart axis December 1 to 31: 3.87 USD incurred, forecast 47.73 USD. The cost report records 3.72 and 47.57 at 17:07 on 2026-12-05; the two are readings of the same period at different times | Current spend against the budget above. The forecast projects the first four days of one-off setup across the whole month; see docs/cost_report.md |
 | 09-iam-role-assignments.jpg | synapse-retail-mwd as a managed identity holding Storage Blob Data Contributor at the storage account scope | The workspace reads and writes the lake without keys or secrets |
 
 ## Notes
