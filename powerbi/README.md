@@ -83,18 +83,17 @@ The model is a star schema: `fact_sales` is related one-to-many to `dim_store`, 
 
 ---
 
-## Repository Structure
+## Files used by this report
 
-    ├── README.md
-    ├── powerbi/
-    │   ├── README.md
-    │   ├── retail_sales_dashboard.pbix
-    │   ├── dashboard_screenshot.png
-    │   ├── data_model_view.png
-    │   └── tests/
-    │       └── test_sql_results.md
-    └── sql/
-        └── regional_revenue_check.sql
+    powerbi/README.md
+    powerbi/retail_sales_dashboard.pbix
+    powerbi/dashboard_screenshot.png
+    powerbi/data_model_view.png
+    powerbi/tests/test_sql_results.md
+    sql/01_database_setup.sql to sql/05_views.sql
+    sql/regional_revenue_check.sql
+
+The full repository layout is in the root `README.md`.
 
 ---
 
