@@ -20,7 +20,7 @@ This document records the checks that compare the Power BI Cloud Retail Sales Da
 | Verified | The query shown in this document was run in Synapse and its result equals the dashboard value (after rounding). |
 | Mismatch | The query was run and the result differs from the dashboard. Describe it in Notes. |
 
-**Overall status: PASSED.** All five queries below were run on 2026-12-03 and all results match the dashboard.
+**Overall status: PASSED.** All five checks below were run on 2026-12-03 and all results match the dashboard.
 
 ### Run Log
 
@@ -86,9 +86,9 @@ Exact query output (2026-12-03): Southeast 10.58 (78.36%), South 2.26 (16.74%), 
 
 ---
 
-## 6. Check 3: State, City and Category Spot Checks
+## 6. Check 3: Top seller states
 
-### Reference SQL Query: Top Seller States
+### Reference SQL Query
     SELECT TOP 4
         s.store_state,
         ROUND(SUM(f.net_sales) / 1000000.0, 1) AS revenue_millions
@@ -97,7 +97,11 @@ Exact query output (2026-12-03): Southeast 10.58 (78.36%), South 2.26 (16.74%), 
     GROUP BY s.store_state
     ORDER BY revenue_millions DESC;
 
-### Reference SQL Query: Top Seller Cities
+---
+
+## 7. Check 4: Top seller cities
+
+### Reference SQL Query
     SELECT TOP 4
         s.store_city,
         ROUND(SUM(f.net_sales) / 1000000.0, 1) AS revenue_millions
@@ -106,7 +110,11 @@ Exact query output (2026-12-03): Southeast 10.58 (78.36%), South 2.26 (16.74%), 
     GROUP BY s.store_city
     ORDER BY revenue_millions DESC;
 
-### Reference SQL Query: Top Categories
+---
+
+## 8. Check 5: Top product categories
+
+### Reference SQL Query
     SELECT TOP 5
         p.category,
         ROUND(SUM(f.net_sales) / 1000000.0, 2) AS revenue_millions
@@ -133,7 +141,7 @@ Exact category reference values (`docs/insights.md`): health_beauty 1,255,695.13
 
 ---
 
-## 7. Visual and Data Integrity Checklist
+## 9. Visual and Data Integrity Checklist
 
 * [x] Distinct Order Grain: Total Orders (98,205) counts unique orders (`DISTINCTCOUNT(order_id)`) rather than duplicating across order line items (112K).
 * [x] Chronological Axis Order: Monthly Revenue (2016-10 to 2018-08) and Total Revenue by Quarter (2016-Q3 to 2018-Q3) follow chronological time order.
@@ -142,7 +150,7 @@ Exact category reference values (`docs/insights.md`): health_beauty 1,255,695.13
 
 ---
 
-## 8. Notes
+## 10. Notes
 
 * **Seller geography:** State, city and region on the dashboard come from `dim_store`, which is built from Olist sellers (`store_state`, `store_city`, `store_region`). They show where sellers are located, not where customers are located. Customer-state revenue is different (for example SP is 5,167,080.60 by customer state, per `docs/insights.md`).
 * **Same city name, several sellers:** the city check groups by city name, so several sellers in `sao paulo` are added together.
