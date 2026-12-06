@@ -91,6 +91,7 @@ describe the environment, and they are already public in the README.
 
 ## 7. Related documents
 
+- `resource_inventory.md`: the list of what exists, one row per resource, with where each fact is proven.
 - `configuration_template.md`: every setting, with the value this project uses and where it is proven.
 - `docs/security.md`: the full security write-up, section by section.
 - `docs/cost_report.md`: cost readings and the controls that keep them low.
