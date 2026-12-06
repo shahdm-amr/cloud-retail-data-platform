@@ -50,10 +50,10 @@ Not measured separately: serverless SQL queries over `03-curated` and Power BI r
 | Isolated first Gold run (`06-tmp/gold_smoke_test`) before the production write | A mistake is caught on a throwaway path, not rebuilt in `03-curated` |
 | Parquet with `batch_date` partitions | Re-runs overwrite one partition; reads touch only the needed batch |
 | Dedicated SQL pool paused after its load run | It bills 1.51 USD per hour while resumed, the highest rate in the project, so pausing it stops the largest single cost |
-| Budget `retail-budget` on resource group `rg-retail-data-platform`: 20 USD, monthly reset, alerts on actual cost at 50 percent (10 USD), 80 percent (16 USD) and 100 percent (20 USD), email only, created 2026-11-30 | Notifies the owner; it does not stop resources |
+| Budget `retail-budget` on resource group `rg-retail-data-platform`: 20 USD, monthly reset, alerts on actual cost at 50 percent (10 USD), 80 percent (16 USD) and 100 percent (20 USD), email only, created 2026-11-01 | Notifies the owner; it does not stop resources |
 | Read-only CI on a public repository | No cost |
 
-Limits of these controls: the budget alert is a notification, not a cap, and there is no action group, so nothing stops automatically. It covers the project resource group only; the subscription has no budget. The budget was created on 2026-11-30, so the spend before that date was controlled only by stopping sessions and checking Cost analysis.
+Limits of these controls: the budget alert is a notification, not a cap, and there is no action group, so nothing stops automatically. It covers the project resource group only; the subscription has no budget. The budget was created on 2026-11-01, before the spend recorded in section 1, so it has covered the whole project.
 
 ## 4. How to Refresh This Report
 
