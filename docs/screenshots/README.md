@@ -18,4 +18,4 @@ Each image below shows one part of the Azure environment this project runs on, a
 
 - Screenshot 08 shows an Alerts panel reading "No alerts set up". That panel is Azure Monitor resource and service-health alerting, not cost budgets. The budget alerts are in 07.
 - Screenshot 04 shows "Authentication method: Access key" in the portal toolbar. That is how the container was browsed in the portal. The notebooks reach the lake through the workspace managed identity shown in 09.
-- Subscription identifiers, the Entra admin address and the billing account identifier were removed from these images before they were committed.
+- Identifiers were blanked in these images before they were committed: the subscription identifiers, the billing account identifier and the Entra admin address, the managed identity object ID and the SQL admin username in 06, and the truncated principal ID under the workspace name in 09. This list records what was removed as of 2026-12-06; it does not claim that the images contain nothing else that could identify an account.
