@@ -133,9 +133,18 @@ figure follows the window rather than a change in workload.
 
 ## 10. What this report does not cover
 
-- Ownership. The repository records no per-document owner. The only ownership
-  statements in it are the upload row in section 9 of the pipeline documentation
-  and the run log in `powerbi/tests/test_sql_results.md`.
+- Ownership. Ownership is indexed in `docs/planning/team_responsibilities.md`,
+  which maps each member to their deliverables and is the current record. The
+  per-file statements it summarises remain in place: the `Owner` line at the top
+  of `pipelines/pipeline_documentation.md`, the `Role` line at the top of
+  `docs/dimensional_model_documentation.md`, the `Owner` row and the two `Owner`
+  columns of `docs/data/silver_data_contract_en.md`, the `Owner` column of the
+  decisions table in `docs/data/data_contract.md`, the `Owner` line in notebook
+  00, the member named in the titles of notebooks 02 to 05, the two members named
+  inside notebook 01, and the `Author` header of seven of the nine scripts in
+  `sql/`. The upload row in section 9 of the pipeline documentation and the run
+  log in `powerbi/tests/test_sql_results.md` are the two ownership statements
+  tied to a specific run. The index does not yet cover every deliverable.
 - A future plan or a schedule. No dated plan exists in the repository.
 - The Power BI report contents, beyond the five recorded SQL checks.
 - Anything that happened outside Azure and GitHub, because it would not be
