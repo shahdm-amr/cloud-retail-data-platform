@@ -16,7 +16,7 @@ Planned durations come from the kickoff plan (one week target). Actual dates are
 | 7. Pipeline orchestration | Day 6 | Done | `pl_retail_end_to_end`, run `04a10cef`, 7 activities Succeeded on 2026-12-04 (`pipelines/pipeline_documentation.md`, section 12) |
 | 8. Power BI dashboard | Day 6 to 7 | Done | `powerbi/` |
 | 9. Monitoring, security and final testing | Day 7 | Done | `docs/monitoring.md`, `docs/security.md`, `docs/cost_report.md`, `infrastructure/permissions_matrix.md` |
-| 10. Documentation and final delivery | Day 7 | In progress | Done: `reports/data_quality_report.md`, `reports/execution_report.md`, `tests/`, `infrastructure/permissions_matrix.md`, `pipelines/pl_retail_end_to_end.json`. Pending: `infrastructure/resource_inventory.md` |
+| 10. Documentation and final delivery | Day 7 | Done | `reports/data_quality_report.md`, `reports/execution_report.md`, `tests/`, `infrastructure/permissions_matrix.md`, `infrastructure/resource_inventory.md`, `pipelines/pl_retail_end_to_end.json` |
 
 ## 2. Decisions from the kickoff plan
 
@@ -44,5 +44,5 @@ Planned durations come from the kickoff plan (one week target). Actual dates are
 - [x] `reports/execution_report.md`
 - [x] `tests/` (`tests/README.md` plus three suites, 55 tests)
 - [x] `infrastructure/permissions_matrix.md`
-- [ ] `infrastructure/resource_inventory.md`
+- [x] `infrastructure/resource_inventory.md`
 - [x] Export of the Synapse pipeline definition (JSON) into `pipelines/pl_retail_end_to_end.json`
