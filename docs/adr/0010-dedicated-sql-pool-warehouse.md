@@ -26,3 +26,11 @@ Load the 5 Gold tables physically into a dedicated SQL pool `sqlpoolretail` at t
 - `sqlpool_validation.png` and `sqlpool_paused.png` in `docs/run_results/` (validation output and pool status Paused).
 - `docs/cost_report.md`, section 1 (December reading).
 - Azure Retail Prices API: DW100c, region polandcentral, 1.51 USD/hour, checked 2026-12-04.
+
+## Amendment 2026-12-06: December headroom figure
+
+The context above records the December headroom as about 9 USD. That number is 20 USD minus the November spend of 10.98 USD, but the budget resets each month, so November spend does not reduce the December headroom. At the date of this record, 2026-12-04, December spend was the 2.00 USD dedicated pool hour, so the headroom was about 18 USD. The 2026-12-05 reading in `docs/cost_report.md`, section 1, puts December to date at 3.72 USD, which leaves about 16 USD.
+
+The decision and the consequences above still hold: while paused the pool costs storage only, and an unpaused DW100c at about 36 USD/day does not fit a 20 USD monthly alert.
+
+The decision text is left as written; this note records the correction.
