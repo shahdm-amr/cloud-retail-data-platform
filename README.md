@@ -149,6 +149,11 @@ Documentation:
 - [Architecture decision records](docs/adr/README.md): the main design decisions and their reasons.
 - [Security overview](docs/security.md), [dimensional model](docs/dimensional_model_documentation.md) and [run results](docs/run_results/README.md).
 - [Permissions matrix](infrastructure/permissions_matrix.md): which identity holds which role on which Azure resource, and why each is the minimum.
+- [Resource inventory](infrastructure/resource_inventory.md): the Azure resources that exist, their names and the recorded state of each.
+- [Configuration template](infrastructure/configuration_template.md): the values to fill when the environment is rebuilt.
+- [Roadmap](docs/planning/roadmap.md), [team responsibilities](docs/planning/team_responsibilities.md) and [working agreements](docs/planning/working_agreements.md): the phases and their status, who owns what, and the rules the team works by.
+- [Environment screenshots](docs/screenshots/README.md): the Azure portal screenshots and every identifier removed from them.
+- [Release notes](docs/release_notes.md): what each release contains.
 - [Delta Lake demo](notebooks/08_delta_lake_demo.ipynb): a Delta copy of Gold `fact_sales` with `OPTIMIZE ... ZORDER BY (date_key)` and its history; production Gold stays Parquet (ADR 0009).
 - [Dedicated pool load](sql/07_dedicated_pool_load.sql): the CTAS load of the 5 Gold tables into `sqlpoolretail`, which stays paused (ADR 0010).
 
@@ -159,11 +164,15 @@ Repository layout:
 assets/                             README images
 data/sample/                        first 100 rows of each source CSV
 docs/                               data contract, dictionary, security, run evidence, lineage, insights, cost report, ADRs
-infrastructure/                     Azure resource inventory and access record
+docs/planning/                      roadmap, team responsibilities and working agreements
+docs/run_results/                   run screenshots and the record of what each one shows
+docs/screenshots/                   Azure environment screenshots and the identifiers removed from them
+infrastructure/                     Azure resource inventory, configuration template and permissions matrix
 notebooks/                          Synapse notebooks 00 to 08
 pipelines/                          pipeline documentation (ingestion and orchestration)
 pipelines/ingestion/                ingestion validation script and JSON run logs
 powerbi/                            Power BI report, screenshot and QA checks
+reports/                            data-quality report and execution report
 sql/                                SQL scripts: serverless database, external tables, bi views, queries, checks, dedicated pool load
 tests/                              pytest suites: schema, data quality, ingestion validator
 ```
