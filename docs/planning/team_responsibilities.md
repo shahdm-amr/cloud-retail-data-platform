@@ -56,7 +56,7 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | Security documentation | `docs/security.md`, `docs/adr/0002-managed-identity-no-secrets.md` | Done |
 | Cost report | `docs/cost_report.md` | Done |
 | Permissions matrix | `infrastructure/` | Done |
-| Infrastructure documentation and resource inventory | `infrastructure/resource_inventory.md` | Pending |
+| Infrastructure documentation and resource inventory | `infrastructure/resource_inventory.md` | Done |
 | PySpark notebooks | `notebooks/01_data_profiling.ipynb`, `02_bronze_to_silver.ipynb`, `03_data_quality.ipynb` | Done |
 | Silver data and Silver data contract | `02-processed/`, `docs/data/silver_data_contract_en.md` | Done |
 | Quarantine data | `04-quarantine/` | Done: no rows were rejected in the current batch |
