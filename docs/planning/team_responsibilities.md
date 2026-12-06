@@ -23,9 +23,10 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 
 | Deliverable | Location | Status |
 |---|---|---|
-| Architecture diagram | `docs/architecture_diagram.png` | Done |
+| Architecture diagram | `assets/architecture_3d.svg` | Done |
 | Project README | `README.md` | Done |
-| Execution report | `reports/execution_report.md` | Pending |
+| Execution report | `reports/execution_report.md` | Done |
+| Planning documents | `docs/planning/` | Done |
 
 ## 3. Member 2: Data Sources and Ingestion Engineer
 
@@ -62,6 +63,9 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | Validation results | `docs/run_results/README.md` | Done |
 | Data quality report | `reports/data_quality_report.md` | Done |
 | Python tests | `tests/` | Done |
+| Insights, pipeline health and Delta notebooks | `notebooks/06_business_insights.ipynb`, `notebooks/07_pipeline_health.ipynb`, `notebooks/08_delta_lake_demo.ipynb`, `notebooks/README.md` | Done |
+| Environment screenshots | `docs/screenshots/` | Done |
+| Pipeline definition export | `pipelines/pl_retail_end_to_end.json` | Done |
 
 ## 5. Member 5: Data Modeling and Gold Engineer
 
@@ -84,6 +88,7 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | SQL setup, external tables and views | `sql/01_database_setup.sql` to `sql/05_views.sql` | Done |
 | Analytical queries | `sql/06_analytical_queries.sql` | Done |
 | Dedicated pool load (extension) | `sql/07_dedicated_pool_load.sql`, `docs/adr/0010-dedicated-sql-pool-warehouse.md` | Done |
+| Regional revenue reference query | `sql/regional_revenue_check.sql` | Done |
 
 ## 7. Member 6B: BI and QA Engineer
 
@@ -94,6 +99,7 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | Power BI dashboard | `powerbi/retail_sales_dashboard.pbix`, `powerbi/dashboard_screenshot.png` | Done |
 | Power BI documentation | `powerbi/README.md` | Done |
 | Testing documentation | `powerbi/tests/test_sql_results.md`, `sql/sql_validation_checks.sql` | Done |
+| Power BI data model image | `powerbi/data_model_view.png` | Done |
 
 ## 8. Project-level documents
 
@@ -105,6 +111,7 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | Business insights | `docs/insights.md` | Done |
 | Incremental loading notes | `docs/incremental_loading.md` | Done |
 | Repository checks (CI) | `.github/workflows/ci.yml`, `docs/adr/0007-read-only-ci-checks.md` | Done |
+| README images | `assets/` | Done |
 
 ## 9. Handoffs between members
 
