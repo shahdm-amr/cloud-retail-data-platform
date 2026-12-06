@@ -15,8 +15,8 @@ Planned durations come from the kickoff plan (three weeks target). Actual dates 
 | 6. Synapse serverless SQL | Day 5 to 6 | Done | `retail_dw`, `bi.vw_fact_sales`; Check 1 matches Gold on 2026-12-04 |
 | 7. Pipeline orchestration | Day 6 | Done | `pl_retail_end_to_end`, run `04a10cef`, 7 activities Succeeded on 2026-12-04 (`pipelines/pipeline_documentation.md`, section 12) |
 | 8. Power BI dashboard | Day 6 to 7 | Done | `powerbi/` |
-| 9. Monitoring, security and final testing | Day 7 | In progress | `docs/monitoring.md`, `docs/security.md`, `docs/cost_report.md`; permissions matrix pending |
-| 10. Documentation and final delivery | Day 7 | In progress | Pending: `reports/data_quality_report.md`, `reports/execution_report.md`, `tests/`, `infrastructure/` |
+| 9. Monitoring, security and final testing | Day 7 | Done | `docs/monitoring.md`, `docs/security.md`, `docs/cost_report.md`, `infrastructure/permissions_matrix.md` |
+| 10. Documentation and final delivery | Day 7 | In progress | Done: `reports/data_quality_report.md`, `reports/execution_report.md`, `tests/`, `infrastructure/permissions_matrix.md`, `pipelines/pl_retail_end_to_end.json`. Pending: `infrastructure/resource_inventory.md` |
 
 ## 2. Decisions from the kickoff plan
 
@@ -35,13 +35,14 @@ Planned durations come from the kickoff plan (three weeks target). Actual dates 
 | Ingestion with a Synapse Copy Data activity | Manual upload followed by validation (script and notebook 00); the orchestration pipeline starts at validation | No Copy Data activity was built. See `pipelines/pipeline_documentation.md`, section 9. |
 | Notebook 01 inside the orchestration pipeline | Notebook 01 left out | Its Part 2 is local pandas code that fails on Synapse. Its output for this batch already exists in `05-audit` (ADR 0008). |
 | Gold exposed only through serverless SQL | Serverless SQL plus a dedicated SQL pool load | Extension; the pool is paused after use (ADR 0010, `docs/run_results/README.md`). |
-| `docs/architecture/`, `docs/modeling/`, `docs/screenshots/` | Files kept in `docs/` and `docs/run_results/` | Simpler layout; the README documents the actual paths. |
+| `docs/architecture/`, `docs/modeling/`, `docs/screenshots/` | Files kept in `docs/`, `docs/screenshots/` and `docs/run_results/` | Simpler layout; the README documents the actual paths. |
 | Reviews and geolocation in scope | Out of scope | Not used in the star schema; gated by `ALLOW_PENDING = False`. |
 
 ## 4. Open items for final delivery
 
-- [ ] `reports/data_quality_report.md`
-- [ ] `reports/execution_report.md`
-- [ ] `tests/` (or a `tests/README.md` pointing to notebooks 03 and 05 and `powerbi/tests/`)
-- [ ] `infrastructure/` (permissions matrix and resource inventory)
-- [ ] Export of the Synapse pipeline definition (JSON) into `pipelines/`
+- [x] `reports/data_quality_report.md`
+- [x] `reports/execution_report.md`
+- [x] `tests/` (`tests/README.md` plus three suites, 55 tests)
+- [x] `infrastructure/permissions_matrix.md`
+- [ ] `infrastructure/resource_inventory.md`
+- [x] Export of the Synapse pipeline definition (JSON) into `pipelines/pl_retail_end_to_end.json`
