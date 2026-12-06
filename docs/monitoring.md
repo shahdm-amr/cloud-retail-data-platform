@@ -68,7 +68,7 @@ Known WARN in the latest full run: 9 rows in `order_payments` have `payment_valu
 
 ## 6. Cost
 
-One short Spark session on the existing `sparkretail` pool (Small, auto-pause after 5 idle minutes): about fifteen small Parquet reads and no write. The cost comes from the session time. Stop the session after the run. The measured cost is not recorded here yet; see `docs/cost_report.md` for how to read it.
+One short Spark session on the existing `sparkretail` pool (Small, auto-pause after 5 idle minutes): about fifteen small Parquet reads and no write. The cost comes from the session time. Stop the session after the run. The cost of this notebook alone was not measured separately, because other Spark sessions ran in the same period; `docs/cost_report.md` shows how to read the total.
 
 
 ## 7. Latest health check
