@@ -32,6 +32,8 @@ Notebooks 05, 06 and 07 only read (05 reads Gold and Silver, 06 reads Gold, 07 r
 
 Notebook 09 reads Silver and Gold `fact_sales` and writes only under `06-tmp/scd2/`. It is a demonstration of slowly changing dimensions, not a stage of the pipeline, and it writes nothing to a documented zone (ADR 0012).
 
+Notebook 10 reads Silver `sales/order_items` and writes only under `06-tmp/stream/`: the landing folder it stages, the checkpoint that records what the stream consumed, its output table, and one row per micro-batch. It is a demonstration of streaming ingestion, not a stage of the pipeline, and it writes nothing to a documented zone (ADR 0013).
+
 ## 2. Layers and zones
 
 | Layer | Zone path | Format | Produced by | Notes |
