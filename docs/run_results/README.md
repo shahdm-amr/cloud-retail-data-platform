@@ -4,7 +4,7 @@ Evidence of successful runs on Azure Synapse (Spark pool `sparkretail`).
 
 Scope: entity `orders` unless a section says otherwise, batch date `2026-01-01`.
 
-Section numbers follow the notebook numbers. There is no section 06 or 07 because notebooks 06 and 07 have no screenshot of their own: their results are copied into `docs/insights.md` (notebook 06) and `docs/monitoring.md` (notebook 07), and both ran as activities in the pipeline run shown in `pipeline_run_monitor.png`. Section 09 is the dedicated SQL pool load (`sql/07_dedicated_pool_load.sql`), not a notebook.
+Section numbers follow the notebook numbers. There is no section 06 or 07 because notebooks 06 and 07 have no screenshot of their own: their results are copied into `docs/insights.md` (notebook 06) and `docs/monitoring.md` (notebook 07), and both ran as activities in the pipeline run shown in `pipeline_run_monitor.png`. Section 09 is the dedicated SQL pool load (`sql/07_dedicated_pool_load.sql`), not a notebook. Notebook 09 has no numbered section here either: it writes only under `06-tmp/`, and its run record is the last section of this page.
 
 ## 00 - Validate Ingestion
 
@@ -137,3 +137,24 @@ Result: warehouse row counts equal the lake on all 5 tables (`fact_sales` 112,10
 |---|---|
 | `sqlpool_validation.png` | Validation output in the dedicated pool: the four foreign-key join counts, the 5 row counts, and the revenue and freight totals with the 0 Unknown-key check (2026-12-04) |
 | `sqlpool_paused.png` | SQL pools page of the workspace: `sqlpoolretail` status Paused (2026-12-04) |
+
+## Notebook 09 - SCD Type 2 demo (run record, no screenshot)
+
+`notebooks/09_scd_type2_dimensions.ipynb`, run on 2026-12-08 on the Spark pool `sparkretail` against Silver batch `2026-01-01`. It writes only under `06-tmp/scd2/`, so it has no place in the numbered sections above.
+
+| Section | What it printed |
+|---|---|
+| 2 | orders 99,441, products 32,951, category translation 73, customers 99,441, sellers 3,095, `fact_sales` 112,108 |
+| 3 | business rows: product 32,951, customer 96,096, store 3,095 |
+| 4 | change table, 9 rows: 5 products changed, 1 control product, 3 customers |
+| 5 | PASS: `dim_product` 32,952, `dim_customer` 96,097, `dim_store` 3,096 |
+| 6 | `dim_product` 5 keys changed, 32,957 rows, 32,952 current; `dim_customer` 3 keys changed, 96,100 rows, 96,097 current; `dim_store` 0 keys changed, 3,096 rows, 3,096 current; one current row per business key, dates tile, the Unknown row a single current row at version 0; the control product unversioned |
+| 7 | product `bb50f2e236e5eea0100680137654686c`: version 1 `health_beauty` from 2026-01-01 to 2026-01-02, not current, version 2 `home_appliances` from 2026-01-02, current; the five changed products at 63,885.00, 54,730.20, 48,899.34, 46,916.51 and 42,938.66 in sales; PASS money 13,496,408.43 against version 1 and against the current versions |
+
+The run stopped three times before every assertion passed. Each stop and its fix is part of the record:
+
+1. Section 5 stopped at `dim_product` with 32,951 rows against 32,952 expected. The Unknown member was appended by unioning an empty frame, which adds no rows, so the count was one short in the dimension that ran first; the same helper builds all three. The row is now built from a one-row frame cast to the dimension's own column types.
+2. Section 6 stopped with `SparkFileNotFoundException`. The merge read the demo path and overwrote it in one plan, so the overwrite deleted the directory the read still had to scan. The merged frame is now cached and counted before the write.
+3. Section 6 then stopped with 0 changed keys against 5 expected. The changed keys were counted after the overwrite, so the count re-read the merged table, where those keys are no longer current. The count is taken before the write, and every check after the write reads the written table.
+
+The design and the column semantics are in `docs/dimensional_model_documentation.md`, section 8, and the decision in ADR 0012.
