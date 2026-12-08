@@ -80,9 +80,13 @@ Bronze, Silver, Gold, serverless SQL and the Power BI report. The counts below a
 - 8 serverless SQL scripts and a Power BI report with its SQL reconciliation checks.
 - GitHub Actions checks: notebook JSON, secret scan, README links.
 
-Counts in the repository now, for reference: 9 notebooks (00 to 08), 11 architecture decision records, 9 SQL scripts, and three pytest suites with 55 tests.
+Counts in the repository now, for reference: 10 notebooks (00 to 09), 12 architecture decision records, 9 SQL scripts, and three pytest suites with 55 tests.
 
-Updated 2026-12-08: ADR 0011, Azure Monitor metric alert on a failed pipeline run, was
-added after v1.2, so the repository holds 11 architecture decision records. The other
-counts on the line above are unchanged. What it documents is `docs/monitoring.md`,
-sections 9 to 16.
+Updated 2026-12-08: two records and one notebook were added after v1.2. ADR 0011, Azure
+Monitor metric alert on a failed pipeline run, documents `docs/monitoring.md` sections 9 to
+16. ADR 0012, slowly changing dimensions type 2 on an isolated path, documents
+`docs/dimensional_model_documentation.md` section 8 and `notebooks/09_scd_type2_dimensions.ipynb`,
+which ran on 2026-12-08: version 1 reproduced the production dimension counts (32,952 product,
+96,097 customer, 3,096 store), the merge created 8 versions, and the fact total stayed at
+13,496,408.43. The repository therefore holds 12 architecture decision records and 10 notebooks
+(00 to 09). The other counts on the line above are unchanged.
