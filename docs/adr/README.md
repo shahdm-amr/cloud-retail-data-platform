@@ -16,6 +16,7 @@ Each record explains one design decision of the Cloud Retail Data Platform: the 
 | [0010](0010-dedicated-sql-pool-warehouse.md) | Physical warehouse load on a small dedicated SQL pool, kept paused | Implemented |
 | [0011](0011-azure-monitor-alert-failed-pipeline-run.md) | Azure Monitor metric alert on a failed pipeline run, email to the project owner | Implemented |
 | [0012](0012-slowly-changing-dimension-type-2.md) | Slowly changing dimensions type 2 on an isolated path, production Gold stays type 1 | Implemented |
+| [0013](0013-streaming-ingestion-from-a-file-source.md) | Streaming ingestion from a file source, isolated demo with a checkpoint | Implemented |
 
 Template: Status, Context, Decision, Consequences, Evidence.
 
