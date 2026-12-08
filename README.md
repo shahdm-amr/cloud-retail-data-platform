@@ -141,7 +141,7 @@ Documentation:
 - [Data lineage](docs/lineage.md): Bronze to Silver to Gold flow, notebooks, paths and keys, with diagrams.
 - [Business insights](docs/insights.md): five queries over the Gold tables, with results.
 - [Cost report](docs/cost_report.md): Azure spend, cost drivers and controls.
-- [Pipeline monitoring](docs/monitoring.md): how to check the health of a batch with the health check notebook.
+- [Pipeline monitoring and alerting](docs/monitoring.md): how to check the health of a batch, and the Azure Monitor alert that emails the owner when a pipeline run fails.
 - [Pipeline documentation](pipelines/pipeline_documentation.md): ingestion validation and the Synapse orchestration pipeline `pl_retail_end_to_end`.
 - [Reports](reports/data_quality_report.md): the data-quality report for the 7 active entities; [execution report](reports/execution_report.md): what was built and executed, in order, with the recorded result and evidence of each run.
 - [Incremental loading](docs/incremental_loading.md): how batches are handled today and a design for incremental loads (not implemented).
