@@ -4,23 +4,33 @@ This folder records the Azure environment of the Cloud Retail Data Platform: wha
 exists, how it is configured, and who can reach it. It is the evidence for the
 infrastructure and security part of the project.
 
-Verified in the Azure portal on 2026-12-05: the resource group holds exactly four
+Verified in the Azure portal on 2026-12-05: the resource group held exactly four
 resources, and all four are in Poland Central. Settings below come from the
 repository's own verified documents (`docs/security.md`, `README.md`, the ADRs),
 checked in the portal on 2026-11-29. Anything that changes after that date has to
 be re-checked in the portal before it is edited here.
 
+Amendment 2026-12-08: the count of four above was read on 2026-12-05. The action group
+`ag-retail-alerts` and the metric alert rule `alert-retail-pipeline-failed` were added to
+the group on 2026-12-08 (ADR 0011, `docs/monitoring.md` sections 9 to 16), so the group
+holds six resources. The four original resources are still in Poland Central and the
+alert rule is region Global. The group has not been re-read in the portal since
+2026-12-05.
+
 ## 1. Resource inventory
 
-Region: Poland Central for the resource group and for all four resources in it.
+Region: Poland Central for the resource group and for the four resources read on
+2026-12-05; the metric alert rule added on 2026-12-08 is region Global.
 
 | Resource | Type | Name | Configuration |
 | --- | --- | --- | --- |
-| Resource group | Resource group | `rg-retail-data-platform` | Holds the four resources below |
+| Resource group | Resource group | `rg-retail-data-platform` | Holds the six resources below |
 | Data lake | Storage account, StorageV2, hierarchical namespace on | `stretaildatalake01` | Container `retail-data`, zones `01-raw`, `02-processed`, `03-curated`, `04-quarantine`, `05-audit` |
 | Analytics workspace | Synapse workspace | `synapse-retail-mwd` | Managed identity used by all notebooks |
 | Spark pool | Apache Spark pool inside the workspace | `sparkretail` | Node size Small, auto-pause after 5 minutes (ADR 0006) |
 | Dedicated SQL pool | Dedicated SQL pool inside the workspace | `sqlpoolretail` | DW100c, kept paused so it bills nothing while idle (ADR 0010) |
+| Action group | Azure Monitor action group | `ag-retail-alerts` | One email receiver, the project owner; address not recorded here (ADR 0011) |
+| Metric alert rule | Azure Monitor metric alert rule | `alert-retail-pipeline-failed` | Fires on a pipeline run that ends Failed; region Global (ADR 0011) |
 
 Two things used by the project are deliberately not in that list, because Azure
 does not create them as resources in the group:
