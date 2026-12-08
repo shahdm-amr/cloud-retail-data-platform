@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-Planned durations come from the kickoff plan (one week target). Actual dates are taken from `docs/run_results/README.md`. Status is as of 2026-12-06.
+Planned durations come from the kickoff plan (one week target). Actual dates are taken from `docs/run_results/README.md`. Status is as of 2026-12-08.
 
 ## 1. Phases
 
