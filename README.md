@@ -100,6 +100,12 @@ Serving layer (2026-12-03): five SQL checks were run in Synapse serverless SQL (
 
 Orchestration (2026-12-04): the pipeline `pl_retail_end_to_end` ran notebooks 00 and 02 to 07 in order and all 7 activities Succeeded (run `04a10cef-fd6e-4d24-8866-43ac9b012da1`, about 14.5 minutes). Details: `docs/run_results/README.md` and `pipelines/pipeline_documentation.md`.
 
+Slowly changing dimensions (2026-12-08): `notebooks/09_scd_type2_dimensions.ipynb` built Type 2 versions of `dim_product`, `dim_customer` and `dim_store` on an isolated path (`06-tmp/scd2`), leaving published Gold untouched. Version 1 reproduced the production dimension counts (32,952 product, 96,097 customer, 3,096 store), the merge created 8 versions, and the fact total stayed at 13,496,408.43. Design: `docs/dimensional_model_documentation.md` section 8; ADR 0012.
+
+Streaming ingestion (2026-12-08): `notebooks/10_streaming_ingestion.ipynb` ingested 2,000 order items as two files of 1,000 into `06-tmp/stream`, with a checkpoint that carried the batch sequence across a restart. 2,000 rows were written with 0 duplicated business keys, and 243,217.90 of revenue written equals 243,217.90 staged. The pipeline and Gold stay batch. Details: `docs/streaming.md`; ADR 0013.
+
+Failure alerting (2026-12-08): an Azure Monitor metric alert emails the project owner when a pipeline run ends Failed. It was created and verified end to end on 2026-12-08, and it reads the platform metric, so it also catches a run that fails before the health check runs. Details: `docs/monitoring.md` sections 9 to 16; ADR 0011.
+
 <img src="assets/pipeline_run_3d.svg" alt="Synapse pipeline run" width="100%"/>
 
 <img src="assets/dashboard_3d.svg" alt="Power BI dashboard" width="100%"/>
