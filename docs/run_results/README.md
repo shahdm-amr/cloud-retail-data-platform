@@ -4,7 +4,7 @@ Evidence of successful runs on Azure Synapse (Spark pool `sparkretail`).
 
 Scope: entity `orders` unless a section says otherwise, batch date `2026-01-01`.
 
-Section numbers follow the notebook numbers. There is no section 06 or 07 because notebooks 06 and 07 have no screenshot of their own: their results are copied into `docs/insights.md` (notebook 06) and `docs/monitoring.md` (notebook 07), and both ran as activities in the pipeline run shown in `pipeline_run_monitor.png`. Section 09 is the dedicated SQL pool load (`sql/07_dedicated_pool_load.sql`), not a notebook. Notebook 09 has no numbered section here either: it writes only under `06-tmp/`, and its run record is the last section of this page.
+Section numbers follow the notebook numbers. There is no section 06 or 07 because notebooks 06 and 07 have no screenshot of their own: their results are copied into `docs/insights.md` (notebook 06) and `docs/monitoring.md` (notebook 07), and both ran as activities in the pipeline run shown in `pipeline_run_monitor.png`. Section 09 is the dedicated SQL pool load (`sql/07_dedicated_pool_load.sql`), not a notebook. Notebooks 09 and 10 have no numbered section here either: they write only under `06-tmp/`, and their run records are the two sections at the end of this page.
 
 ## 00 - Validate Ingestion
 
@@ -158,3 +158,19 @@ The run stopped three times before every assertion passed. Each stop and its fix
 3. Section 6 then stopped with 0 changed keys against 5 expected. The changed keys were counted after the overwrite, so the count re-read the merged table, where those keys are no longer current. The count is taken before the write, and every check after the write reads the written table.
 
 The design and the column semantics are in `docs/dimensional_model_documentation.md`, section 8, and the decision in ADR 0012.
+
+## Notebook 10 - Streaming ingestion demo (run record, no screenshot)
+
+`notebooks/10_streaming_ingestion.ipynb`, run on 2026-12-08 on the Spark pool `sparkretail` against Silver batch `2026-01-01`. It writes only under `06-tmp/stream/`, so it has no place in the numbered sections above.
+
+| Section | What it printed |
+|---|---|
+| 2 | `order_items` 112,650; 2,000 events selected |
+| 3 | file 1 1,000 rows, file 2 1,000 rows, 0 shared business keys |
+| 5 | demo folders cleared under `06-tmp/stream`; file 1 staged, 1,000 rows visible; micro-batch 0 read 1,000 rows; PASS first run |
+| 6 | file 2 staged, 2,000 rows visible; micro-batch 1 read 1,000 rows, only the new file, batch id 1; micro-batch 2 read 0 rows with nothing new; PASS restart and PASS restart with nothing new |
+| 7 | PASS count 2,000 rows written against 2,000 staged; PASS duplicates 0 business keys written twice, 2,000 distinct keys; PASS money 243,217.90 written against 243,217.90 staged; audit table: batch 0 / 1,000, batch 1 / 1,000, batch 2 / 0 |
+
+This was the one item of the five that ran clean on the first attempt, with no stops. The reason is worth keeping next to the three stops in the notebook 09 record: the logic was run on a local Spark session against a synthetic Silver frame, twice from the top, before it was handed over. That run settled three behaviours the notebook relies on (progress entries read as dicts, a restart continuing the batch sequence, and a start with nothing new producing a 0-row batch) and added a guard that batch-reads the landing folder before each stream start.
+
+The design is in ADR 0013, the limits and the production path in `docs/streaming.md`, and what streaming does not change about the model in `docs/dimensional_model_documentation.md`, section 9.
