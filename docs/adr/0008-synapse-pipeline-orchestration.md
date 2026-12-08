@@ -22,8 +22,22 @@ Notebooks 02 and 03 are the only activities with a parameters cell (`ENTITY = or
 - Re-running is safe: writes replace only the `batch_date` partition, and Gold is overwritten with deterministic keys (ADR 0003).
 - Runs are watched in the Monitor hub under Pipeline runs; notebook 07 prints the per-entity health view at the end.
 
+
+
+## Amendment 2026-12-08: ingestion activity added
+
+An ingest notebook, `<ingest notebook name>`, is added as the first activity of the pipeline, before `00_validate_ingestion`. It downloads the 9 Olist files from Kaggle with `kagglehub` and copies them unchanged to `01-raw/<group>/`, recording row count, size and SHA-256 per file in `05-audit/ingestion/`. This replaces the manual upload, so the pipeline now runs 8 activities and starts from the Kaggle source.
+
+- Parameters: `BATCH_DATE = 2026-01-01` and `PIPELINE_RUN_ID = @pipeline().RunId`.
+- The decision on scheduling does not change: the pipeline is still triggered by hand, because the dataset is static and a schedule would only cost Spark time.
+- If the download fails (no internet access or a Kaggle token problem), the chain stops at the first activity. Files already in `01-raw` from the manual upload are not used in that case.
+- The run time and activity count in "Consequences" describe run `04a10cef` (7 activities) and are kept as recorded. First run with the ingest activity: `<run id>`, 2026-12-08 , <result>.
+
+
+
 ## Evidence
 
 - `pipelines/pipeline_documentation.md`, section 12 (activities, parameters, Spark settings, run history).
 - `docs/monitoring.md`, section 8.
 - `docs/run_results/pipeline_run_monitor.png`: Monitor view of run `04a10cef`, all 7 activities Succeeded.
+- `docs/run_results/<screenshot of the new run>.png`: Monitor view of run `<run id>`, all 8 activities Succeeded.

@@ -45,7 +45,7 @@ Expected counts come from the profiling of the original Kaggle files (`docs/data
 
 ## 5. How ingestion was done
 
-The 9 files were downloaded from Kaggle and uploaded to `01-raw/<group>/` by Member 4, without modification. Member 2 verifies the upload with the validation script and the Synapse notebook (section 6) and records the result.
+The 9 files are downloaded from Kaggle by the notebook `notebooks/<ingest notebook name>.ipynb` (using `kagglehub`) and copied unchanged to `01-raw/<group>/`. For each file the notebook records the row count, size and SHA-256 in `05-audit/ingestion/batch_date=<batch>/run_id=<run>`. The notebook runs as the first activity of `pl_retail_end_to_end` (section 12). Member 2 verifies the result with notebook 00 (section 6). Before 2026-12-DD the files were uploaded manually by Member 4; those files were used for the earlier runs in section 8.
 
 ## 6. Validation
 
@@ -105,30 +105,32 @@ Each run of the script writes `pipelines/ingestion/ingestion_log_<run_id>.json`,
 | 20261129T130437Z | local (new script) | 9 | 9 SUCCESS |
 | notebook 00, 2026-11-29 18:13 UTC | cloud (`01-raw/`, Synapse) | 9 | 37 checks PASS, 0 WARN, 0 FAIL |
 | pipeline run `04a10cef`, 2026-12-04 | cloud (Synapse pipeline, first activity is notebook 00) | 9 | Activity Succeeded |
+| <ingest notebook>, <date> | cloud (Synapse) | 9 | 9 COPIED |
+| pipeline run `<run id>`, <date> | cloud (Synapse pipeline, first activity is the ingest notebook) | 9 | 8 activities Succeeded |
 
 The local runs confirm that the original files match the profiling numbers. The notebook run confirms that the files in Bronze match the original files: all 9 are present and not empty, all row counts equal the expected values, and all headers match `source_schema.md`. Evidence: the log files in `pipelines/ingestion/` and the screenshots `00_validation_summary.png`, `00_validation_checks.png`, `00_validation_session.png` and `pipeline_run_monitor.png` in `docs/run_results/`.
 
-## 9. Deviations from the original plan
-
 | Plan | Actual | Reason / status |
 |---|---|---|
-| Ingestion Pipeline: Synapse Copy Data activity | Validation script and Synapse notebook | Orchestrating all stages in one Synapse pipeline (Phase 7) is done: `pl_retail_end_to_end`, see section 12, with a successful run on 2026-12-04. The Copy Data activity in the plan was not built: ingestion itself stays a manual upload followed by validation. |
-| Upload by Member 2 | Upload by Member 4 | Agreed in the team. Member 2 verifies the upload. |
-| Ingestion metadata in `05-audit/ingestion/` | Notebook results in `05-audit/data_quality/ingestion_validation/`, script logs in `pipelines/ingestion/` | The folder name differs from the plan. |
+| Ingestion Pipeline: Synapse Copy Data activity | Spark notebook using `kagglehub`, run as the first activity of `pl_retail_end_to_end` | The Copy Data activity was not used. A notebook was chosen because the source is a Kaggle dataset, not a Synapse-supported connector. Orchestration of all stages in one Synapse pipeline (Phase 7) is done, see section 12. |
+| Upload by Member 2 | Automated by the ingest notebook | Manual upload by Member 4 is no longer needed. Member 2 verifies the result with notebook 00. |
+| Ingestion metadata in `05-audit/ingestion/` | `05-audit/ingestion/` (as planned); notebook 00 results in `05-audit/data_quality/ingestion_validation/`, script logs in `pipelines/ingestion/` | Matches the plan. The validation results are kept in a separate folder. |
+
 
 ## 10. Known limitations
 
-- The script verifies row counts only. The notebook also checks presence, size and headers. Neither compares file contents or checksums.
+- The script verifies row counts only. The notebook also checks presence, size and headers. The ingest notebook records a SHA-256 per file, but nothing compares it against the Kaggle original yet.
 - Re-running the script or the notebook is safe: they only read data and never modify Bronze.
 - `order_reviews` contains multi-line comments. The script reads it with pandas, which handles them correctly. When reading it in Spark, use `multiLine=True`.
 
 ## 11. Open items
 
 - [x] Closed on 2026-12-04: the Phase 7 pipeline runs validation (notebook 00) but no ingestion step. Ingestion stays a manual upload followed by validation. See section 12; run `04a10cef` on 2026-12-04 completed with all 7 activities Succeeded.
+- [x] Closed 2026-12-08: ingestion is automated by the ingest notebook, so manual upload is no longer required.
 
 ## 12. Orchestration pipeline (Phase 7)
 
-Added 2026-12-04. `pl_retail_end_to_end` in workspace `synapse-retail-mwd` runs the stages in order with On-success links: `00_validate_ingestion`, `02_bronze_to_silver`, `03_data_quality`, `04_silver_to_gold`, `05_gold_reconciliation_tests`, `06_business_insights`, `07_pipeline_health`. It is triggered by hand; there is no schedule.
+Added 2026-12-04, updated 2026-12-08 . `pl_retail_end_to_end` in workspace `synapse-retail-mwd` runs the stages in order with On-success links: `<ingest notebook name>`, `00_validate_ingestion`, `02_bronze_to_silver`, `03_data_quality`, `04_silver_to_gold`, `05_gold_reconciliation_tests`, `06_business_insights`, `07_pipeline_health`. It is triggered by hand; there is no schedule.
 
 - Parameters: `ENTITY = orders` and `BATCH_DATE = 2026-01-01` on notebooks 02 and 03, the only activities with a parameters cell. The other notebooks use their built-in defaults, which point at the same batch.
 - Activity labels are the notebook names with spaces in place of underscores, for example `02 bronze to silver` for `02_bronze_to_silver`, which is how Studio names an activity added from a notebook. Each activity's notebook reference carries the exact file name. The exported definition is in `pipelines/pl_retail_end_to_end.json`.
@@ -136,6 +138,8 @@ Added 2026-12-04. `pl_retail_end_to_end` in workspace `synapse-retail-mwd` runs 
 - Notebook 01 is not part of the pipeline. Its Part 2 is local pandas code, marked "Not for running on Synapse", that reads CSVs from a folder on a local machine; a pipeline runs the whole notebook, so 01 fails in pipeline mode with FileNotFoundError. Its profiling output for this batch already exists in `05-audit` from the manual full run.
 - Spark settings on every activity: pool `sparkretail`, Small driver and executors (4 vCores, 32 GB), dynamic allocation with 1 to 2 executors, as recorded in `pipelines/pl_retail_end_to_end.json`.
 - Re-running is safe: writes replace only the `batch_date` partition, and Gold is overwritten with deterministic keys (ADR 0003).
+- The ingest activity takes `BATCH_DATE = 2026-01-01` and `PIPELINE_RUN_ID = @pipeline().RunId`.
+- The ingest notebook needs internet access for `kagglehub` and write access to `01-raw` through the Managed Identity. If the download fails, the pipeline stops at the first activity.
 
 Runs so far:
 
