@@ -1,6 +1,6 @@
 # Notebooks
 
-Nine notebooks run the pipeline from the raw Olist CSV files to the Gold star schema, eight of them on the Synapse Spark pool. This page states the inputs, outputs and run steps for every one of them.
+Ten notebooks run the pipeline from the raw Olist CSV files to the Gold star schema, nine of them on the Synapse Spark pool. This page states the inputs, outputs and run steps for every one of them.
 
 ## Run order
 
@@ -13,6 +13,7 @@ Nine notebooks run the pipeline from the raw Olist CSV files to the Gold star sc
 7. `06_business_insights.ipynb` runs five read-only business queries over Gold and prints the tables recorded in `docs/insights.md`.
 8. `07_pipeline_health.ipynb` reads the audit results of notebooks 00, 02 and 03 and prints one status per entity for the batch.
 9. `08_delta_lake_demo.ipynb` shows Delta Lake, `OPTIMIZE` and Z-ordering on a copy of Fact Sales under `06-tmp`, without touching production Gold.
+10. `09_scd_type2_dimensions.ipynb` shows slowly changing dimension Type 2 on the three source-backed dimensions, under `06-tmp/scd2`, without touching production Gold. Run by hand, not in the pipeline.
 
 ## Inputs and outputs
 
@@ -27,11 +28,12 @@ Nine notebooks run the pipeline from the raw Olist CSV files to the Gold star sc
 | 06 | The 5 Gold tables from `03-curated`, read only | Five result tables printed; no writes | sparkretail |
 | 07 | Audit results of 00, 02 and 03 for `BATCH_DATE` | One status row per entity, the WARN and FAIL detail, and an OVERALL verdict; no writes | sparkretail |
 | 08 | `03-curated/fact_sales`, read only | Delta copy at `06-tmp/delta_demo/fact_sales`, active file counts before and after `OPTIMIZE`, Delta history | sparkretail |
+| 09 | Silver `sales/orders`, `products/products`, `products/product_category_translation`, `customers/customers`, `stores/sellers` for `BATCH_DATE`; `03-curated/fact_sales`, read only | `dim_product`, `dim_customer` and `dim_store` with their versions under `06-tmp/scd2/`, and one printed line per assertion | sparkretail |
 
 ## How to run
 
 - Attach the notebook to the Apache Spark pool `sparkretail` (Small, 4 vCores / 32 GB, automatic pausing after 5 idle minutes). In Synapse Studio: Develop, open the notebook, Attach to, `sparkretail`.
-- Set the parameters in the first code cell. Notebooks 00, 01, 02, 03 and 07 use `ABFSS_ACCOUNT` and `ABFSS_CONTAINER`; notebooks 04, 05, 06 and 08 use `STORAGE_ACCOUNT` and `CONTAINER`. Both pairs hold the same two values, `stretaildatalake01` and `retail-data`.
+- Set the parameters in the first code cell. Notebooks 00, 01, 02, 03 and 07 use `ABFSS_ACCOUNT` and `ABFSS_CONTAINER`; notebooks 04, 05, 06, 08 and 09 use `STORAGE_ACCOUNT` and `CONTAINER`. Both pairs hold the same two values, `stretaildatalake01` and `retail-data`.
 - Set `BATCH_DATE` to the batch being run (`2026-01-01` for the recorded run) and, in notebooks 01, 02 and 03, `ENTITY` to the entity being processed.
 - Notebooks 01, 02 and 03 run once per entity: orders, order_items, order_payments, customers, products, sellers, product_category_translation. Notebook 02 skips an entity whose batch is already processed and reconciled unless `FORCE_RERUN = True`.
 - Access goes through the Synapse workspace managed identity, so no key, no SAS token and no secret sits in any notebook.
