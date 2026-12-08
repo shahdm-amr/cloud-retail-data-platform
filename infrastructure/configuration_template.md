@@ -27,9 +27,16 @@ configured, setting by setting, and where in the repository that value is proven
 | Subscription ID | `<subscription-id>` | not recorded, deliberately | `infrastructure/permissions_matrix.md` section 4 |
 | Resource group | `<resource-group>` | `rg-retail-data-platform` | ADR 0001 |
 | Region | `<region>` | Poland Central (portal), `polandcentral` (API and price queries) | ADR 0001, `docs/cost_report.md` |
-| Resources in the group | four | storage account, Synapse workspace, Spark pool, dedicated SQL pool | `infrastructure/README.md` section 1 |
+| Resources in the group | six | storage account, Synapse workspace, Spark pool, dedicated SQL pool, action group `ag-retail-alerts`, metric alert rule `alert-retail-pipeline-failed` (the last two added 2026-12-08) | `infrastructure/README.md` section 1; ADR 0011 |
 
-All four resources sit in the same resource group and the same region.
+All six resources sit in the same resource group. The four read on 2026-12-05 are in
+Poland Central; the metric alert rule added on 2026-12-08 is region Global.
+
+Amendment 2026-12-08: the count was four when this file was written, read in the portal
+on 2026-12-05. The action group `ag-retail-alerts` and the metric alert rule
+`alert-retail-pipeline-failed` were added on 2026-12-08 (ADR 0011, `docs/monitoring.md`
+sections 9 to 16), so the count is six. The group has not been re-read in the portal
+since 2026-12-05.
 
 ## 2. Storage account
 
