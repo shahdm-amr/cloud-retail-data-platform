@@ -18,6 +18,8 @@ These decisions describe what `notebooks/04_silver_to_gold.ipynb` does today.
 | 5 | **Orphan foreign keys map to an Unknown member, never rejected** | Implemented in `notebooks/04_silver_to_gold.ipynb`. Keeps total sales unchanged. Current data has 0 orphans (Data Quality FK orphans = 0); this protects against future data changes. |
 | 6 | **SCD Type 1 (overwrite) for all dimensions** | Olist is a static historical extract; no change tracking is required. The model can be upgraded to Type 2 later without changing the fact. |
 
+Amendment 2026-12-08: decision 6 above still describes what `04_silver_to_gold.ipynb` does, and the dimensions in `03-curated/` are still Type 1. A Type 2 design for the three source-backed dimensions was added on 2026-12-08 and demonstrated on an isolated path: section 8 below, ADR 0012, and `notebooks/09_scd_type2_dimensions.ipynb`. Nothing in the published Gold layer changed.
+
 ## 2. Star schema overview
 
 - **Fact table:** `Fact_Sales`
@@ -117,3 +119,47 @@ Implemented in `05_gold_reconciliation_tests.ipynb` (fails loudly on any violati
 ## 7. Run status
 
 Built and verified on Synapse (Spark pool `sparkretail`) from the Silver batch `2026-01-01`, then published to `03-curated/` on 2026-11-30. Observed results: `fact_sales` has 112,108 rows and 0 rows point to an Unknown dimension key. `05_gold_reconciliation_tests.ipynb` passed all checks: the Fact row count equals the Silver `order_items` count of non-canceled orders (112,108; Silver has 112,650 items in total), and `sum(sales_amount)` (13,496,408.43) and `sum(freight_value)` (2,241,259.09) match Silver.
+
+## 8. Slowly changing dimensions, Type 2 (design and run evidence, 2026-12-08)
+
+Decision 6 in section 1 still describes the production build. This section records the Type 2 design added on 2026-12-08 and demonstrated by `notebooks/09_scd_type2_dimensions.ipynb` (ADR 0012). The dimensions in `03-curated/` are still Type 1.
+
+### 8.1 Which dimensions are versioned
+
+- **Type 2:** Dim_Product, Dim_Customer, Dim_Store. These are the three dimensions built from source attributes that can change.
+- **Type 1:** Dim_Date. It is a generated calendar: no attribute in it comes from a source, so there is nothing in it to version.
+
+### 8.2 Columns added by the Type 2 build
+
+| Column | Type | Nullable | Meaning |
+|---|---|---|---|
+| version_number | int | no | 1 for the first version of a business key. The Unknown member is 0. |
+| valid_from | date | no | First day the version applies, inclusive. |
+| valid_to | date | yes | First day the version no longer applies, exclusive. Null on the current version. |
+| is_current | boolean | no | True on exactly one row per business key. |
+| row_hash | string, 64 hex characters | no | Hash of the tracked attributes. The merge compares hashes, not a hand-written rule per column. Nulls are folded to a token before hashing. |
+| version_key | bigint | no | xxhash64 of the business key and the version number. -1 on the Unknown member. |
+
+The tracked attributes are `category` and the four physical attributes for Dim_Product, the city, state and zip prefix for Dim_Customer, and the store city, state and zip prefix for Dim_Store. The entity keys (`product_key`, `customer_key`, `store_key`) are unchanged, so every existing join still works.
+
+### 8.3 Unknown member
+
+Unchanged in meaning and never versioned: one row per dimension with entity key -1, business key `UNKNOWN`, `version_number` 0, `valid_from` 1900-01-01, `valid_to` null and `is_current` true. Version 0 keeps it distinct from every real version, which start at 1.
+
+### 8.4 Where it runs, and what it does not do
+
+Notebook 09 reads Silver for one batch and Gold `fact_sales`, read only, and writes only under `06-tmp/scd2/`. It is not part of the pipeline and it writes nothing to `03-curated/`.
+
+`fact_sales` needs no change: it keeps the entity keys, so it joins to the current version through `is_current = true`. Known limitation: attributing a sale to the version that was current on the order date needs a date-range join on the order date, which the fact build does not do. It is recorded as not done rather than approximated.
+
+### 8.5 Run evidence (2026-12-08)
+
+Run on the Spark pool `sparkretail` against Silver batch `2026-01-01`, sections 5 to 7 of the notebook. Nothing was written outside `06-tmp/scd2/`.
+
+- Version 1 reproduced the production counts exactly, Unknown row included: `dim_product` 32,952 rows, `dim_customer` 96,097, `dim_store` 3,096.
+- The merge created 8 versions from the 9-row change table: 5 product, 3 customer, 0 store. After it `dim_product` holds 32,957 rows with 32,952 current, `dim_customer` 96,100 with 96,097 current, and `dim_store` 3,096 with 3,096 current.
+- Each dimension has exactly one current row per business key, each expired version ends on the day the version that follows it starts, and the Unknown row stays a single current row at version 0. The control product, listed in the change table with the values it already had, was not versioned.
+- Product `bb50f2e236e5eea0100680137654686c` shows both versions: `health_beauty` from 2026-01-01 to 2026-01-02, not current, and `home_appliances` from 2026-01-02, current.
+- The fact total is 13,496,408.43 under the version 1 join and under the current-version join. The five changed products carry 63,885.00, 54,730.20, 48,899.34, 46,916.51 and 42,938.66 in sales, and those sales sit under the category of the version that is joined.
+
+The run stopped three times, each time on the notebook's own assertion: the Unknown member was missing because an empty frame was unioned in, then the merge read and overwrote the same path in one plan, then the changed keys were counted after the overwrite. ADR 0012 records the three fixes under Implementation notes.
