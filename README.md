@@ -145,6 +145,7 @@ Documentation:
 - [Pipeline documentation](pipelines/pipeline_documentation.md): ingestion validation and the Synapse orchestration pipeline `pl_retail_end_to_end`.
 - [Reports](reports/data_quality_report.md): the data-quality report for the 7 active entities; [execution report](reports/execution_report.md): what was built and executed, in order, with the recorded result and evidence of each run.
 - [Incremental loading](docs/incremental_loading.md): how batches are handled today and a design for incremental loads (not implemented).
+- [Streaming ingestion](docs/streaming.md): what the streaming demo does, what its checkpoint proves, and what a real deployment would take.
 - [Power BI report](powerbi/README.md): dashboard on the Gold star schema, with model notes and QA checks. SQL reconciliation results: [test results](powerbi/tests/test_sql_results.md).
 - [Architecture decision records](docs/adr/README.md): the main design decisions and their reasons.
 - [Security overview](docs/security.md), [dimensional model](docs/dimensional_model_documentation.md) and [run results](docs/run_results/README.md).
@@ -156,6 +157,7 @@ Documentation:
 - [Release notes](docs/release_notes.md): what each release contains.
 - [Delta Lake demo](notebooks/08_delta_lake_demo.ipynb): a Delta copy of Gold `fact_sales` with `OPTIMIZE ... ZORDER BY (date_key)` and its history; production Gold stays Parquet (ADR 0009).
 - [SCD Type 2 demo](notebooks/09_scd_type2_dimensions.ipynb): every version of the three source-backed dimensions kept with its dates, on an isolated path, with the fact and the verified totals unchanged; production Gold stays Type 1 (ADR 0012).
+- [Streaming demo](notebooks/10_streaming_ingestion.ipynb): new files ingested as micro-batches from a folder on the same lake, with a checkpoint that carries the batch sequence across a restart; the pipeline and Gold stay batch (ADR 0013).
 - [Dedicated pool load](sql/07_dedicated_pool_load.sql): the CTAS load of the 5 Gold tables into `sqlpoolretail`, which stays paused (ADR 0010).
 
 Repository layout:
@@ -169,7 +171,7 @@ docs/planning/                      roadmap, team responsibilities and working a
 docs/run_results/                   run screenshots and the record of what each one shows
 docs/screenshots/                   Azure environment screenshots and the identifiers removed from them
 infrastructure/                     Azure resource inventory, configuration template and permissions matrix
-notebooks/                          Synapse notebooks 00 to 09
+notebooks/                          Synapse notebooks 00 to 10
 pipelines/                          pipeline documentation (ingestion and orchestration)
 pipelines/ingestion/                ingestion validation script and JSON run logs
 powerbi/                            Power BI report, screenshot and QA checks
