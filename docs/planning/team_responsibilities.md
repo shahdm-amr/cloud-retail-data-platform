@@ -63,7 +63,7 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | Validation results | `docs/run_results/README.md` | Done |
 | Data quality report | `reports/data_quality_report.md` | Done |
 | Python tests | `tests/` | Done |
-| Insights, pipeline health and Delta notebooks | `notebooks/06_business_insights.ipynb`, `notebooks/07_pipeline_health.ipynb`, `notebooks/08_delta_lake_demo.ipynb`, `notebooks/README.md` | Done |
+| Insights, pipeline health, Delta, SCD and streaming notebooks | `notebooks/06_business_insights.ipynb`, `notebooks/07_pipeline_health.ipynb`, `notebooks/08_delta_lake_demo.ipynb`, `notebooks/09_scd_type2_dimensions.ipynb`, `notebooks/10_streaming_ingestion.ipynb`, `notebooks/README.md` | Done |
 | Environment screenshots | `docs/screenshots/` | Done |
 | Pipeline definition export | `pipelines/pl_retail_end_to_end.json` | Done |
 
@@ -110,6 +110,7 @@ Status below is as of 2026-12-06. "Pending" means the file is not in the reposit
 | Monitoring | `docs/monitoring.md` | Done |
 | Business insights | `docs/insights.md` | Done |
 | Incremental loading notes | `docs/incremental_loading.md` | Done |
+| Streaming ingestion | `docs/streaming.md` | Done |
 | Repository checks (CI) | `.github/workflows/ci.yml`, `docs/adr/0007-read-only-ci-checks.md` | Done |
 | README images | `assets/` | Done |
 
