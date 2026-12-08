@@ -331,3 +331,53 @@ The order the repository's own documents imply, for a new environment:
    warehouse is needed, pausing the dedicated pool in the same sitting (ADR 0010).
 9. Create `pl_retail_end_to_end` from the exported definition (ADR 0008).
 10. Set the budget and its alerts (ADR 0006).
+11. Create the action group and the metric alert rule from section 15, confirm the receiver
+    verification message before relying on delivery, then prove the chain with the
+    temporary failing pipeline in `docs/monitoring.md` section 12 (ADR 0011).
+
+## 15. Alerting
+
+Added 2026-12-08. When a pipeline run ends Failed, one Azure Monitor metric alert rule and
+one action group email the project owner. The behaviour, the runbook and the end-to-end
+verification are in `docs/monitoring.md`, sections 9 to 16, and the decision is ADR 0011.
+This section is the settings list, so a rebuild can recreate the alerting.
+
+### 15.1 Action group
+
+| Setting | Placeholder | This project | Source |
+|---|---|---|---|
+| Action group name | `<action-group>` | `ag-retail-alerts` | `docs/monitoring.md` section 11; ADR 0011 |
+| Resource group | `<resource-group>` | `rg-retail-data-platform` | `docs/monitoring.md` section 11; ADR 0011 |
+| Name Azure uses in its own notifications | `<name>` | `retailalerts` | action group notification email, 2026-12-08 |
+| Notification type | email, SMS, voice, push, webhook | Email only | `docs/monitoring.md` section 11 |
+| Receivers | `<count>` | one, the project owner's address; the address is not recorded in this repository (section 12) | `docs/monitoring.md` section 11 |
+| Receiver verification | verified or not | Required before any mail is delivered. Azure sends a message headed "Action required: Verify your email for Azure Monitor action group", and until its link is confirmed the rule fires and no email is sent, with no error shown. Confirmed 2026-12-08 at 12:29 UTC | `docs/monitoring.md` sections 11 and 16 |
+| Actions | webhook, Logic App, ITSM, Automation runbook | None. The alert informs a person and does not act on the failure | `docs/monitoring.md` section 11; ADR 0011 |
+
+### 15.2 Metric alert rule
+
+| Setting | Placeholder | This project | Source |
+|---|---|---|---|
+| Rule name | `<alert-rule>` | `alert-retail-pipeline-failed` | `docs/monitoring.md` section 10; ADR 0011 |
+| Resource group | `<resource-group>` | `rg-retail-data-platform` | `docs/monitoring.md` section 10; ADR 0011 |
+| Target scope | `<resource>` | the Synapse workspace `synapse-retail-mwd` | Alert rules list, Target scope column, read in the portal 2026-12-08; `docs/monitoring.md` section 10 |
+| Target resource type | `<resource-type>` | Synapse workspace, `Microsoft.Synapse/workspaces` | Alert rules list, read in the portal 2026-12-08; `docs/monitoring.md` section 10 |
+| Signal | `<metric>` | `IntegrationPipelineRunsEnded`, shown in the portal as "Pipeline runs ended" | Microsoft Learn, Supported metrics for Microsoft.Synapse/workspaces; `docs/monitoring.md` section 10 |
+| Dimension filter | `<dimension> = <value>` | `Result = Failed`; the other values are excluded | `docs/monitoring.md` section 10 |
+| Aggregation | `<aggregation>` | Total (Sum) | `docs/monitoring.md` section 10 |
+| Operator | `<operator>` | Greater than | `docs/monitoring.md` section 10 |
+| Threshold | `<threshold>` | 0 | `docs/monitoring.md` section 10 |
+| Evaluation frequency | `<frequency>` | 1 minute | `docs/monitoring.md` section 10 |
+| Aggregation granularity, the lookback | `<window>` | 5 minutes | `docs/monitoring.md` section 10 |
+| Severity | `<severity>` | 2 - Warning | `docs/monitoring.md` section 10 |
+| Region | `<region>` | Global | `docs/monitoring.md` section 10 |
+| Enabled | on or off | On creation | `docs/monitoring.md` section 10 |
+| Automatically resolve alerts | on or off | On | `docs/monitoring.md` section 10 |
+| Action group | `<action-group>` | `ag-retail-alerts` (section 15.1) | `docs/monitoring.md` section 10 |
+| Description | `<description>` | Fires when a retail data pipeline run ends with Result = Failed. Action group ag-retail-alerts emails the owner. | Review and create page, read in the portal 2026-12-08; `docs/monitoring.md` section 10 |
+| Cost basis | `<free units>` | One metric time series and one email per fire, inside the 10 free metric time series and the 1,000 free emails per month | `docs/monitoring.md` section 15; Azure Monitor pricing |
+
+The rule and the action group were created on 2026-12-08 and proved end to end the same day
+with a temporary failing pipeline that was deleted afterwards (`docs/monitoring.md`, sections
+12 and 16). The only exclusion in this section is the receiver's address, which section 12
+covers.
