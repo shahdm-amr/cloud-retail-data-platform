@@ -1,4 +1,4 @@
-# Dimensional Model Documentation
+A# Dimensional Model Documentation
 **Retail Data Platform - DEPI Graduation Project**
 **Role: Member 5 - Data Modeling & Gold Engineer**
 **Dataset: Olist Brazilian E-Commerce**
@@ -163,3 +163,14 @@ Run on the Spark pool `sparkretail` against Silver batch `2026-01-01`, sections 
 - The fact total is 13,496,408.43 under the version 1 join and under the current-version join. The five changed products carry 63,885.00, 54,730.20, 48,899.34, 46,916.51 and 42,938.66 in sales, and those sales sit under the category of the version that is joined.
 
 The run stopped three times, each time on the notebook's own assertion: the Unknown member was missing because an empty frame was unioned in, then the merge read and overwrote the same path in one plan, then the changed keys were counted after the overwrite. ADR 0012 records the three fixes under Implementation notes.
+
+## 9. Streaming ingestion (2026-12-08)
+
+The streaming demo (`notebooks/10_streaming_ingestion.ipynb`, ADR 0013, `docs/streaming.md`) does not change the star schema, the dimensions, the fact table or the Type 2 design in section 8. What it adds is a way to ingest order items as they arrive.
+
+- The streamed event is one order item: its business key and its two amounts. `sales_key` is `xxhash64(order_id, order_item_id)`, the same expression `04_silver_to_gold.ipynb` uses for the fact, so a streamed row and a fact row carry the same key for the same item.
+- The demo writes its output under `06-tmp/stream/orders_items`, not into `03-curated/`. It is not a new Gold table and it is not part of the model.
+- Nothing in Gold changes if streaming is adopted later: a stream would write Silver partitions as micro-batches arrive, and the same batch build would produce the same five Gold tables. The audit zone would gain one row per micro-batch instead of one per run.
+- What would change is the fact: it is a snapshot of one batch. A stream that keeps appending would need either a scheduled Gold rebuild per batch or a streaming sink that upserts on the fact grain (`sales_key`). That is a separate decision with its own record.
+
+Run evidence, 2026-12-08: 2,000 order items arrived in two files, the checkpoint carried the batch sequence across a restart (batch 0 with 1,000 rows, batch 1 with 1,000 rows, batch 2 with 0 rows), 2,000 rows were written with 0 duplicated business keys, and the money written, 243,217.90, equals the money staged.
