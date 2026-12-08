@@ -32,8 +32,11 @@ Region: Poland Central for the resource group and for the four resources read on
 | Action group | Azure Monitor action group | `ag-retail-alerts` | One email receiver, the project owner; address not recorded here (ADR 0011) |
 | Metric alert rule | Azure Monitor metric alert rule | `alert-retail-pipeline-failed` | Fires on a pipeline run that ends Failed; region Global (ADR 0011) |
 
-Two things used by the project are deliberately not in that list, because Azure
-does not create them as resources in the group:
+Three things the project depends on do not appear as resources in the resource group,
+so they have no row in the table above. Each is absent for its own reason: the serverless
+SQL database lives inside the workspace's built-in serverless pool, the pipeline is a
+workspace artifact, and the budget is a Cost Management object at resource group scope.
+Azure lists none of the three in the group's resource list.
 
 | Artifact | Where it lives | Configuration |
 | --- | --- | --- |
