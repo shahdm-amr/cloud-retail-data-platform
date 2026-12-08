@@ -1,4 +1,4 @@
-A# Dimensional Model Documentation
+# Dimensional Model Documentation
 **Retail Data Platform - DEPI Graduation Project**
 **Role: Member 5 - Data Modeling & Gold Engineer**
 **Dataset: Olist Brazilian E-Commerce**
