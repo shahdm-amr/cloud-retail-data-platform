@@ -30,6 +30,8 @@ flowchart LR
 
 Notebooks 05, 06 and 07 only read (05 reads Gold and Silver, 06 reads Gold, 07 reads Audit). They write nothing to storage; 05 fails if a check fails. The Synapse pipeline `pl_retail_end_to_end` runs notebooks 00 and 02 to 07 in order, triggered by hand (notebook 01 stays manual; see `docs/monitoring.md`).
 
+Notebook 09 reads Silver and Gold `fact_sales` and writes only under `06-tmp/scd2/`. It is a demonstration of slowly changing dimensions, not a stage of the pipeline, and it writes nothing to a documented zone (ADR 0012).
+
 ## 2. Layers and zones
 
 | Layer | Zone path | Format | Produced by | Notes |
