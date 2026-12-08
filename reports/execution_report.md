@@ -100,9 +100,10 @@ Each step was executed and its result recorded:
   (`docs/cost_report.md` section 2).
 - The dashboard figures are shown rounded, so they are compared after rounding the
   SQL output the same way (`powerbi/tests/test_sql_results.md` section 3).
-- There is no scheduled run and no alert on a failure; the notebooks are run by
-  hand or through the pipeline, which is triggered by hand (`docs/monitoring.md`
-  section 5).
+- There is no scheduled run; the notebooks are run by hand or through the
+  pipeline, which is triggered by hand. A failed pipeline run is alerted by an
+  Azure Monitor metric alert that emails the project owner (`docs/monitoring.md`
+  section 5 and sections 9 to 16).
 
 ## 8. Cost of execution
 
