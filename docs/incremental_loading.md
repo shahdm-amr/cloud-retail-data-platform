@@ -42,3 +42,7 @@ Result: reruns are safe (idempotent per batch), and batches are kept apart in Si
 - Bronze layout per batch (section 3, step 1).
 - Which record wins when a key repeats across batches (section 3, step 4).
 - Whether Gold stays a one-batch snapshot or becomes cumulative (section 3, step 5).
+
+## 6. Cross-reference to the SCD Type 2 demonstration
+
+Note 2026-12-08: the Type 2 demonstration (`docs/dimensional_model_documentation.md`, section 8, ADR 0012) is the first place in this repository where more than one version of a dimension exists. Run on 2026-12-08, it created 8 versions from a 9-row change table (5 product, 3 customer, 0 store) and left the fact total at 13,496,408.43 whichever version was joined. That settles the dimension side of the question in section 3, step 4: the newest version wins and the earlier versions are kept with their dates instead of being overwritten. Deduplication of a repeated key inside Silver, across batches, is still open, and no second batch exists yet.
