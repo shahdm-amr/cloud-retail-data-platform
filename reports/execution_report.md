@@ -14,7 +14,8 @@ subscription, built as Bronze, Silver, Gold, quarantine and audit zones.
 
 Sources for this report: `docs/run_results/README.md`,
 `pipelines/pipeline_documentation.md`, `docs/cost_report.md`, `docs/security.md`,
-`docs/monitoring.md`, `powerbi/tests/test_sql_results.md`, `README.md`.
+`docs/monitoring.md`, `docs/streaming.md`, `powerbi/tests/test_sql_results.md`,
+`README.md`.
 
 ## 2. Environment at the time of the runs
 
@@ -47,6 +48,9 @@ Sources for this report: `docs/run_results/README.md`,
 | 2026-12-04 | Dedicated SQL pool load, then paused in the same sitting | 5 warehouse tables match the lake, 2.00 USD for about one billed clock hour | run results section 09; `docs/cost_report.md` section 1 |
 | 2026-12-05 | Cost reading, December to date | 3.72 USD of the 20 USD budget | `docs/cost_report.md` section 1 |
 | 2026-12-05 | Pipeline parameter key corrected and published, `lastPublishTime` 14:51:21Z | the `ENTITY` key on activities 02 and 03 had a trailing space; the value passed and the notebook default are the same, so the data cannot differ; the pipeline was not re-run after the correction | pipeline documentation section 12 |
+| 2026-12-08 | Azure Monitor metric alert `alert-retail-pipeline-failed` created and verified end to end | a temporary pipeline `pl-alert-test-fail` failed with `TestFailure`; the rule fired 1 Warning at 12:34 UTC and the action group `ag-retail-alerts` delivered the email at 12:34:22 UTC; the temporary pipeline was then deleted | `docs/monitoring.md` section 16; ADR 0011 |
+| 2026-12-08 | Notebook 09, SCD Type 2 demonstration on the three source-backed dimensions, on an isolated path | version 1 reproduced the production dimension counts (32,952 product, 96,097 customer, 3,096 store), the merge created 8 versions, and the fact total stayed at 13,496,408.43 | `docs/run_results/README.md`, "Notebook 09"; `docs/dimensional_model_documentation.md` section 8 |
+| 2026-12-08 | Notebook 10, streaming ingestion demonstration from a folder on the lake, on an isolated path | 2,000 events in two files of 1,000, batches 0 and 1 with 1,000 rows each and batch 2 with 0, 2,000 rows written, 0 duplicated business keys, 243,217.90 written against 243,217.90 staged | `docs/run_results/README.md`, "Notebook 10"; `docs/streaming.md` section 7 |
 
 ## 4. What the chain proves, end to end
 
@@ -104,6 +108,9 @@ Each step was executed and its result recorded:
   pipeline, which is triggered by hand. A failed pipeline run is alerted by an
   Azure Monitor metric alert that emails the project owner (`docs/monitoring.md`
   section 5 and sections 9 to 16).
+- Notebooks 08, 09 and 10 are demonstrations run by hand and are not pipeline
+  activities, so a successful pipeline run says nothing about them
+  (`docs/monitoring.md` section 8).
 
 ## 8. Cost of execution
 
