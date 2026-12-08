@@ -15,6 +15,7 @@ Each record explains one design decision of the Cloud Retail Data Platform: the 
 | [0009](0009-delta-lake-zorder-demo.md) | Delta Lake and Z-ordering shown on a copy, production Gold stays Parquet | Implemented |
 | [0010](0010-dedicated-sql-pool-warehouse.md) | Physical warehouse load on a small dedicated SQL pool, kept paused | Implemented |
 | [0011](0011-azure-monitor-alert-failed-pipeline-run.md) | Azure Monitor metric alert on a failed pipeline run, email to the project owner | Implemented |
+| [0012](0012-slowly-changing-dimension-type-2.md) | Slowly changing dimensions type 2 on an isolated path, production Gold stays type 1 | Implemented |
 
 Template: Status, Context, Decision, Consequences, Evidence.
 
