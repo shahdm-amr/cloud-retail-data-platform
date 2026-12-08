@@ -1,4 +1,4 @@
-a# Notebooks
+# Notebooks
 
 Eleven notebooks run the pipeline from the raw Olist CSV files to the Gold star schema, ten of them on the Synapse Spark pool. This page states the inputs, outputs and run steps for every one of them.
 
