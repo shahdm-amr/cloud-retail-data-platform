@@ -80,4 +80,9 @@ Bronze, Silver, Gold, serverless SQL and the Power BI report. The counts below a
 - 8 serverless SQL scripts and a Power BI report with its SQL reconciliation checks.
 - GitHub Actions checks: notebook JSON, secret scan, README links.
 
-Counts in the repository now, for reference: 9 notebooks (00 to 08), 10 architecture decision records, 9 SQL scripts, and three pytest suites with 55 tests.
+Counts in the repository now, for reference: 9 notebooks (00 to 08), 11 architecture decision records, 9 SQL scripts, and three pytest suites with 55 tests.
+
+Updated 2026-12-08: ADR 0011, Azure Monitor metric alert on a failed pipeline run, was
+added after v1.2, so the repository holds 11 architecture decision records. The other
+counts on the line above are unchanged. What it documents is `docs/monitoring.md`,
+sections 9 to 16.
