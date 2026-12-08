@@ -1,6 +1,6 @@
-# Pipeline Monitoring and Health Check
+# Pipeline Monitoring, Alerting and Health Check
 
-Scope: how to see whether the latest batch is healthy, using the results the notebooks already save in the audit zone. The health check is `notebooks/07_pipeline_health.ipynb`. It is read-only: it reads `05-audit/data_quality/` and writes nothing.
+Scope: how to see whether the latest batch is healthy, and how the project is told when a pipeline run fails. The health check is `notebooks/07_pipeline_health.ipynb`; it is read-only, it reads `05-audit/data_quality/` and writes nothing. The alert is one Azure Monitor metric alert that emails the project owner when a pipeline run ends Failed; it was created and verified end to end on 2026-12-08 (sections 9 to 16).
 
 Batch: `batch_date = 2026-01-01`. Active entities: `orders`, `order_items`, `order_payments`, `customers`, `products`, `sellers`, `product_category_translation`. `geolocation` and `order_reviews` are out of scope and are not processed.
 
@@ -64,7 +64,8 @@ Known WARN in the latest full run: 9 rows in `order_payments` have `payment_valu
 
 - The health check shows the state saved by the last run of each notebook. It does not re-run any check and does not look at the data itself.
 - Notebook 05 saves nothing, so Gold results are not part of the health check. The Gold run result is in `docs/dimensional_model_documentation.md` (section 7).
-- There is no scheduled run and no alert on a failure. The notebooks can be run by hand, or through the Synapse pipeline `pl_retail_end_to_end` (section 8), which is triggered by hand.
+- There is no scheduled run. The notebooks can be run by hand, or through the Synapse pipeline `pl_retail_end_to_end` (section 8), which is triggered by hand.
+- Correction 2026-12-08: this page used to say that there is no alert on a failure. That is no longer true. An Azure Monitor metric alert, `alert-retail-pipeline-failed`, emails the project owner when a pipeline run ends with Result = Failed (sections 9 to 16). It reads the platform metric, not the audit zone, so it also catches a run that fails before the health check notebook starts.
 
 ## 6. Cost
 
@@ -96,3 +97,112 @@ Notebook 01 stays out of the pipeline on purpose: its second part is local panda
 
 First run: 2026-12-04, all 7 activities Succeeded, about 14.5 minutes end to end. Full details and settings: `pipelines/pipeline_documentation.md`, section 12.
 
+## 9. What is monitored, and why
+
+The alert watches one thing: a Synapse pipeline run that ends with Result = Failed in the workspace `synapse-retail-mwd`.
+
+It is needed because the pipeline is triggered by hand and nothing runs on a schedule (section 8), so a failed run is visible only to someone who opens the Monitor hub or starts the health check (section 2). The health check has to be started by hand as well, and it reports on a batch that has already been written; it says nothing about a run that failed before it reached it.
+
+What the alert does not cover:
+
+- Notebooks started by hand outside the pipeline. Notebook 01 stays manual (section 8).
+- A run that succeeds but writes data that breaks a contract rule. That is the quality checks' job (section 1) and the health check's verdict (section 2).
+- The serverless SQL database, the Power BI refresh, storage and cost.
+- Any response. The alert sends an email; it does not retry, repair or stop anything (section 11).
+
+Timing: the rule is evaluated every minute over a 5 minute window, so a failed run is noticed within about a minute of the run ending. On 2026-12-08 the alert fired at 12:34 UTC and the email is dated 12:34:22 UTC (section 16).
+
+## 10. Alert rule configuration
+
+| Setting | Value |
+|---|---|
+| Name | `alert-retail-pipeline-failed` |
+| Type | Metric alert rule, Azure Monitor |
+| Resource group | `rg-retail-data-platform` |
+| Region | Global |
+| Severity | 2 - Warning |
+| Enabled | On creation |
+| Automatically resolve alerts | On |
+| Scope | The Synapse workspace `synapse-retail-mwd`. The rule itself is a resource in `rg-retail-data-platform`. |
+| Signal | `IntegrationPipelineRunsEnded`, shown in the portal as "Pipeline runs ended" |
+| Dimension filter | `Result` = `Failed`; the other values are excluded |
+| Aggregation | Total (Sum) |
+| Operator | Greater than |
+| Threshold | 0 |
+| Evaluation frequency | 1 minute |
+| Aggregation granularity, the lookback | 5 minutes |
+| Action group | `ag-retail-alerts` (section 11) |
+
+The signal is a platform metric of the Synapse workspace: "Pipeline runs ended, count of integration pipeline runs that succeeded, failed, or were cancelled", with the dimensions `Result`, `FailureType` and `Pipeline`, at a 1 minute granularity (Microsoft Learn, Supported metrics for Microsoft.Synapse/workspaces).
+
+Total greater than 0 over a 5 minute window is satisfied by any failed run in that window. The `Pipeline` dimension is left unfiltered, so a failure in any pipeline of the workspace is caught, including the temporary test pipeline in section 12.
+
+## 11. How the notification is delivered
+
+The rule has one action: send an email through the action group `ag-retail-alerts` in `rg-retail-data-platform`. The group has a single email receiver, the project owner. The address is deliberately not recorded in this repository.
+
+The receiver has to be verified before Azure delivers anything. A new receiver gets a message with the subject "Action required: Verify your email for Azure Monitor action group", and until the link in it is confirmed, the rule fires and no email is sent, with no error shown anywhere. After confirmation Azure sends "You're now in the ... action group". This is not a formality: on 2026-12-08 the first failed run fired no alert and produced no email for exactly this reason (section 16).
+
+The message that arrives, from `azure-noreply@microsoft.com`, is headed "Azure: Activated Severity: 2 alert-retail-pipeline-failed". Its body names the rule, the workspace and the UTC time of the fire.
+
+Nothing else is attached to the group: no SMS, no webhook, no Logic App, no automation runbook. The alert informs a person; it does not act on the failure.
+
+Free units: 1,000 notification emails per month (section 15).
+
+## 12. How to verify the alert still works
+
+Do not test with the production pipeline. A failed run of `pl_retail_end_to_end` would leave a batch half written and would put a failure in the project record for no reason. The method used on 2026-12-08, and the one to repeat:
+
+1. In Synapse Studio, open Integration and create a pipeline named `pl-alert-test-fail` with one Fail activity. Set its error code to `TestFailure` and add a short message.
+2. Publish all, then Trigger now, and confirm in Monitor, Pipeline runs that the run ended Failed with the error code `TestFailure`.
+3. Wait about two minutes, then look at Monitor, Alerts, and at the inbox of the action group receiver.
+4. Delete the temporary pipeline and publish again, so the workspace holds no unused artifact.
+5. If nothing arrives, check the receiver status first (section 11). An unverified receiver is the most likely cause, and it is silent.
+
+A Fail activity runs no compute. The test costs the pipeline run itself, an orchestration activity run like any other (the per-activity charge noted in `pipelines/pipeline_documentation.md`, section 12); the amount was not measured separately. The failed test run stays in Monitor's run history after the temporary pipeline is deleted.
+
+## 13. What to do when the alert email arrives
+
+1. Read the rule name and the UTC time in the email. That is the time the alert fired, not the time the run started.
+2. Open the workspace in Synapse Studio, Monitor, Pipeline runs, and find the failed run in the last few minutes.
+3. Open the failed activity and read the error code and the message. That decides which of the next steps applies.
+4. If the failure is a contract rule or a count that does not reconcile, read what the notebook wrote under `05-audit` for that entity and batch, fix the cause, and re-run the entity. A re-run replaces only its `batch_date` partition, so it does not duplicate data.
+5. If the failure is the Spark pool, a credential or a missing file in `01-raw`, fix that first; the notebooks cannot do anything about it.
+6. After the fix, run `07_pipeline_health` (section 2) and confirm the batch reads `HEALTHY`.
+7. No manual close is needed: the rule resolves the alert automatically once the window holds no failed run.
+8. If a run fails and no email arrives, treat it as a delivery fault, not as a healthy pipeline. Check the receiver status and Monitor, Alerts.
+
+The alert does not replace the health check. The alert says that a run failed; the health check says what state the batch is in.
+
+## 14. Where the rule lives in Azure
+
+| What | Where |
+|---|---|
+| The rule | Azure portal, Monitor, Alerts, Alert rules, filtered to `rg-retail-data-platform`. It is a resource in that group, named `alert-retail-pipeline-failed`, region Global |
+| The action group | Monitor, Alerts, Action groups, `ag-retail-alerts`; its Notifications tab lists the one email receiver |
+| Fired and resolved alerts | Monitor, Alerts, the Alerts page, filtered by severity or by rule name |
+| The metric behind it | The workspace `synapse-retail-mwd`, Metrics, `IntegrationPipelineRunsEnded` split by `Result` |
+
+Not recorded in this repository, on purpose: the subscription ID, the tenant ID, the resource ID and the receiver's email address (`infrastructure/configuration_template.md`, section 12).
+
+## 15. Cost of the alert
+
+The rule monitors one metric time series on one workspace, and the action group sends one email per fire. Azure Monitor includes 10 monitored metric time series per month and 1,000 notification emails per month at no charge, so this rule is expected to cost nothing at this size. The creation page in the portal showed an estimate of 0.10 USD per month; that is the list price before the free monthly allowance, and the billing basis above is what decides the actual charge. Above the free units, a metric alert is billed per metric time series per month, not per rule (Azure Monitor pricing, https://azure.microsoft.com/en-us/pricing/details/monitor/).
+
+Cost analysis in the portal has not been read for this rule, so this section records the billing basis and not a measured amount. Measured project spend is in `docs/cost_report.md`.
+
+## 16. End-to-end verification, 2026-12-08
+
+| Time (UTC) | Time (EET) | What happened |
+|---|---|---|
+| 12:01 | 14:01 | `pl-alert-test-fail` triggered by hand; the run failed with `TestFailure`, as designed. No alert and no email: the action group receiver was still unverified. |
+| 12:29:19 | 14:29:19 | The verification message for the receiver arrived. |
+| 12:29:45 | 14:29:45 | Confirmation that the receiver is now in the action group. |
+| about 12:32 | about 14:32 | `pl-alert-test-fail` triggered a second time, after verification. |
+| 12:34 | 14:34 | Alert fired: 1 Warning on `synapse-retail-mwd`, rule `alert-retail-pipeline-failed`. |
+| 12:34:22 | 14:34:22 | Notification email received, subject "Azure: Activated Severity: 2 alert-retail-pipeline-failed". |
+| after 12:34 | after 14:34 | Temporary pipeline deleted and the workspace published again (section 12, step 4). |
+
+Result: the chain is proven end to end. A run fails, the metric records it, the rule fires, the action group delivers the email. The evidence is the alert in Monitor, Alerts and the email of 12:34:22 UTC.
+
+Not tested: two failed runs inside the same 5 minute window, whether that produces one alert or two, and the automatic resolution after a clean run.
