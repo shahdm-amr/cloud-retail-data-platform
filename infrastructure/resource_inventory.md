@@ -9,10 +9,19 @@ in this folder carries every setting one by one, with the placeholder and the va
 use, and how to rebuild the environment. Roles are in `permissions_matrix.md`, which is
 the single copy of the role matrix.
 
-Verified in the Azure portal on 2026-12-05: the resource group holds exactly four
+Verified in the Azure portal on 2026-12-05: the resource group held exactly four
 resources, and all four are in Poland Central. Settings below were read from the
 committed screenshots under `docs/screenshots/` and from the repository's own verified
 documents. Nothing here was read from the portal while writing this file.
+
+Amendment 2026-12-08: the count of four above was read on 2026-12-05, before the
+monitoring work of 2026-12-08. Two Azure Monitor resources were added to the group that
+day, the action group `ag-retail-alerts` and the metric alert rule
+`alert-retail-pipeline-failed` (ADR 0011, `docs/monitoring.md` sections 9 to 16), so the
+group holds six resources. The four original resources are still in Poland Central and
+the alert rule is region Global. The group has not been re-read in the portal since
+2026-12-05, so the two new rows below record what their creation pages and the action
+group notification state, not a fresh portal listing.
 
 ## 1. Scope
 
@@ -20,13 +29,14 @@ documents. Nothing here was read from the portal while writing this file.
 | --- | --- | --- |
 | Subscription type | Azure for Students | `docs/security.md`, section 4 |
 | Resource group | `rg-retail-data-platform` | `docs/screenshots/01-resource-group-overview.jpg`; ADR 0001 |
-| Region | Poland Central, for the group and for all four resources | `docs/screenshots/01-resource-group-overview.jpg`; `docs/cost_report.md` |
-| Resources in the group | four | `docs/screenshots/01-resource-group-overview.jpg` |
+| Region | Poland Central for the group and for the four resources read on 2026-12-05; the metric alert rule added on 2026-12-08 is region Global | `docs/screenshots/01-resource-group-overview.jpg`; `docs/cost_report.md` |
+| Resources in the group | six: the four read on 2026-12-05, plus two Azure Monitor resources added on 2026-12-08 | `docs/screenshots/01-resource-group-overview.jpg`; `docs/monitoring.md`, sections 10 to 16 |
 | Subscription ID, tenant ID | not recorded, deliberately | `permissions_matrix.md`, section 4 |
 
 ## 2. Resources in the resource group
 
-Four rows, in the order the portal lists them. The settings column names only what
+Six rows: the four read on 2026-12-05, in the order the portal lists them, then the two
+Azure Monitor resources added on 2026-12-08. The settings column names only what
 matters for this project; the full configuration is in `configuration_template.md`.
 
 | Resource | Type | Name | Settings that matter | Proven in |
@@ -35,6 +45,8 @@ matters for this project; the full configuration is in `configuration_template.m
 | Analytics workspace | Synapse workspace | `synapse-retail-mwd` | Its managed identity is what the notebooks and the SQL scripts use to reach the lake; DFS endpoint `https://stretaildatalake01.dfs.core.windows.net` | `docs/screenshots/06-synapse-workspace.jpg`; ADR 0002 |
 | Spark pool | Apache Spark pool inside the workspace | `sparkretail` | Memory Optimized, node size Small (4 vCores, 32 GB), autoscale disabled on 3 nodes, auto-pause after 5 idle minutes | `docs/screenshots/05-spark-pool.jpg`; ADR 0006 |
 | Dedicated SQL pool | Dedicated SQL pool inside the workspace | `sqlpoolretail` | DW100c, the smallest size; resumed only for a load run and paused after it; the pool is its own database and holds the 5 Gold tables | `docs/screenshots/01-resource-group-overview.jpg`; `docs/run_results/sqlpool_paused.png`; ADR 0010 |
+| Action group | Azure Monitor action group | `ag-retail-alerts` | One email receiver, the project owner; the address is not recorded in this repository; no other action type | `docs/monitoring.md`, section 11; ADR 0011 |
+| Metric alert rule | Azure Monitor metric alert rule | `alert-retail-pipeline-failed` | Signal `IntegrationPipelineRunsEnded`, dimension `Result = Failed`, Total greater than 0, every 1 minute over 5 minutes, severity 2, region Global, action group `ag-retail-alerts` | `docs/monitoring.md`, sections 10 and 16; ADR 0011 |
 
 The storage account holds one container used by the project:
 
@@ -61,7 +73,7 @@ Listed so the gaps are visible rather than filled in:
 
 - Subscription ID, tenant ID, object IDs and the SQL admin username: excluded on purpose
   (`permissions_matrix.md`, section 4; the last note in `docs/screenshots/README.md`).
-- Resource IDs of the four resources: not recorded anywhere in the repository.
+- Resource IDs of the six resources: not recorded anywhere in the repository.
 - Creation dates of the storage account, the workspace, the Spark pool and the container:
   not recorded. The two dates that are recorded are the budget, created 2026-11-01, and
   the dedicated pool load run on 2026-12-04.
@@ -74,7 +86,7 @@ Listed so the gaps are visible rather than filled in:
 
 ## 5. How this list stays true
 
-`infrastructure/README.md`, section 1 summarises the same four resources and is the
+`infrastructure/README.md`, section 1 summarises the same six resources and is the
 prose version of this table. When a resource is added, changed or removed, update both in
 the same commit, following the process in that README, section 8. A change that is a
 decision gets an ADR; the existing ADRs are not edited.
