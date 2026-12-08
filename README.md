@@ -155,6 +155,7 @@ Documentation:
 - [Environment screenshots](docs/screenshots/README.md): the Azure portal screenshots and every identifier removed from them.
 - [Release notes](docs/release_notes.md): what each release contains.
 - [Delta Lake demo](notebooks/08_delta_lake_demo.ipynb): a Delta copy of Gold `fact_sales` with `OPTIMIZE ... ZORDER BY (date_key)` and its history; production Gold stays Parquet (ADR 0009).
+- [SCD Type 2 demo](notebooks/09_scd_type2_dimensions.ipynb): every version of the three source-backed dimensions kept with its dates, on an isolated path, with the fact and the verified totals unchanged; production Gold stays Type 1 (ADR 0012).
 - [Dedicated pool load](sql/07_dedicated_pool_load.sql): the CTAS load of the 5 Gold tables into `sqlpoolretail`, which stays paused (ADR 0010).
 
 Repository layout:
@@ -168,7 +169,7 @@ docs/planning/                      roadmap, team responsibilities and working a
 docs/run_results/                   run screenshots and the record of what each one shows
 docs/screenshots/                   Azure environment screenshots and the identifiers removed from them
 infrastructure/                     Azure resource inventory, configuration template and permissions matrix
-notebooks/                          Synapse notebooks 00 to 08
+notebooks/                          Synapse notebooks 00 to 09
 pipelines/                          pipeline documentation (ingestion and orchestration)
 pipelines/ingestion/                ingestion validation script and JSON run logs
 powerbi/                            Power BI report, screenshot and QA checks
