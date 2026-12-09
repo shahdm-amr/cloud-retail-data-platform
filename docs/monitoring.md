@@ -91,11 +91,11 @@ The counts match the run results in `docs/run_results/README.md`. The WARN on `o
 
 ## 8. Synapse pipeline
 
-The notebooks can also be run as one pipeline: `pl_retail_end_to_end` in the Synapse workspace runs notebooks 00, then 02 to 07, in order with On-success links. It is started by hand (Trigger now); there is no schedule. A failed activity stops the chain and marks the run Failed. Runs are watched in the Monitor hub under Pipeline runs.
+The notebooks can also be run as one pipeline: `pl_retail_end_to_end` in the Synapse workspace runs `11_ingest_from_source` first, then notebooks 00 and 02 to 07, in order with On-success links. It is started by hand (Trigger now); there is no schedule. A failed activity stops the chain and marks the run Failed. Runs are watched in the Monitor hub under Pipeline runs.
 
 Notebook 01 stays out of the pipeline on purpose: its second part is local pandas code that is marked "Not for running on Synapse", and a pipeline runs the whole notebook. Its profiling output for this batch already exists in `05-audit` from the manual full run, so the health check is unaffected.
 
-First run: 2026-12-04, all 7 activities Succeeded, about 14.5 minutes end to end. Full details and settings: `pipelines/pipeline_documentation.md`, section 12.
+First run: 2026-12-04, all 7 activities Succeeded, about 14.5 minutes end to end. First run with the ingest activity: 2026-12-09, all 8 activities Succeeded, 16m29s (run `0304779c`). Full details and settings: `pipelines/pipeline_documentation.md`, section 12.
 
 ## 9. What is monitored, and why
 
