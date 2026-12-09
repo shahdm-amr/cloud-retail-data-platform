@@ -8,7 +8,8 @@ Storage: ADLS Gen2 account `stretaildatalake01`, container `retail-data`, access
 
 ```mermaid
 flowchart LR
-    CSV["9 Olist CSV files"] --> RAW["Bronze: 01-raw"]
+    KAGGLE["Kaggle: 9 Olist CSV files"] --> N11["11 ingest from source"]
+    N11 --> RAW["Bronze: 01-raw"]
     RAW --> N00["00 validate ingestion"]
     RAW --> N01["01 data profiling"]
     RAW --> N02["02 bronze to silver"]
@@ -20,7 +21,8 @@ flowchart LR
     N04 --> GOLD["Gold: 03-curated"]
     GOLD --> N05["05 gold reconciliation"]
     SILVER --> N05
-    N00 --> AUDIT["Audit: 05-audit"]
+    N11 --> AUDIT["Audit: 05-audit"]
+    N00 --> AUDIT
     N01 --> AUDIT
     N02 --> AUDIT
     N03 --> AUDIT
@@ -28,7 +30,7 @@ flowchart LR
     AUDIT --> N07["07 pipeline health"]
 ```
 
-Notebooks 05, 06 and 07 only read (05 reads Gold and Silver, 06 reads Gold, 07 reads Audit). They write nothing to storage; 05 fails if a check fails. The Synapse pipeline `pl_retail_end_to_end` runs notebooks 00 and 02 to 07 in order, triggered by hand (notebook 01 stays manual; see `docs/monitoring.md`).
+Notebook 11 downloads the 9 files from Kaggle and writes them unchanged to Bronze, with one audit table per run under `05-audit/ingestion/`. Notebooks 05, 06 and 07 only read (05 reads Gold and Silver, 06 reads Gold, 07 reads Audit). They write nothing to storage; 05 fails if a check fails. The Synapse pipeline `pl_retail_end_to_end` runs `11_ingest_from_source` first, then notebooks 00 and 02 to 07, in order, triggered by hand (notebook 01 stays manual; see `docs/monitoring.md`).
 
 Notebook 09 reads Silver and Gold `fact_sales` and writes only under `06-tmp/scd2/`. It is a demonstration of slowly changing dimensions, not a stage of the pipeline, and it writes nothing to a documented zone (ADR 0012).
 
@@ -38,11 +40,11 @@ Notebook 10 reads Silver `sales/order_items` and writes only under `06-tmp/strea
 
 | Layer | Zone path | Format | Produced by | Notes |
 |---|---|---|---|---|
-| Bronze | `01-raw/<group>/<file>.csv` | CSV, as uploaded | Ingestion (upload) | Never modified by the notebooks. Checked by notebook 00. |
+| Bronze | `01-raw/<group>/<file>.csv` | CSV, as downloaded from Kaggle | Notebook 11 (before 2026-12-09: manual upload) | Written only by notebook 11, which overwrites the same 9 paths; never modified by notebooks 00 to 07. Checked by notebook 00. |
 | Silver | `02-processed/<group>/<entity>/` | Parquet, partitioned by `batch_date` | Notebook 02 | Valid, typed, deduplicated rows. Adds `batch_date` and `_is_manual_addition`; keeps `_source_file` and `_processed_at` for traceability. |
 | Quarantine | `04-quarantine/<group>/<entity>/` | Parquet, partitioned by `batch_date` | Notebook 02 | Rejected rows with original values (`_orig_*`), `rejection_reason` and `rejected_at`. |
 | Gold | `03-curated/<table>/` | Parquet | Notebook 04 | Star schema: `fact_sales`, `dim_product`, `dim_customer`, `dim_store`, `dim_date`. |
-| Audit | `05-audit/data_quality/...` | Parquet | Notebooks 00 to 03 | See section 5. |
+| Audit | `05-audit/data_quality/...` and `05-audit/ingestion/...` | Parquet | Notebooks 00 to 03 and notebook 11 | See section 5. |
 
 The first Gold run used the isolated path `06-tmp/gold_smoke_test/`. The production run wrote to `03-curated/` on 2026-11-30.
 
@@ -50,6 +52,7 @@ The first Gold run used the isolated path `06-tmp/gold_smoke_test/`. The product
 
 | Notebook | Reads | Writes |
 |---|---|---|
+| `11_ingest_from_source.ipynb` | Kaggle dataset `olistbr/brazilian-ecommerce` | Bronze, all 9 files; Audit: `ingestion` |
 | `00_validate_ingestion.ipynb` | Bronze, all 9 files | Audit: `ingestion_validation` |
 | `01_data_profiling.ipynb` (Part 1, Synapse) | Bronze, one entity per run | Audit: `profiling` |
 | `02_bronze_to_silver.ipynb` | Bronze, one entity per run | Silver, Quarantine, Audit: `reconciliation` |
@@ -108,6 +111,8 @@ All under `05-audit/data_quality/`:
 | `profiling/entity=<entity>/batch_date=<batch>` | Notebook 01 |
 | `reconciliation/entity=<entity>/batch_date=<batch>` | Notebook 02 |
 | `results/entity=<entity>/batch_date=<batch>` | Notebook 03 |
+
+The ingest notebook writes its audit table outside that folder, to `05-audit/ingestion/batch_date=<batch>/run_id=<run>`: one row per file with the row count, size, SHA-256 and status (`COPIED` or `FAILED`). Notebook 07 does not read it.
 
 ## 6. Silver to Gold
 
