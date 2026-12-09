@@ -45,7 +45,9 @@ Expected counts come from the profiling of the original Kaggle files (`docs/data
 
 ## 5. How ingestion was done
 
-The 9 files are downloaded from Kaggle by the notebook `notebooks/<ingest notebook name>.ipynb` (using `kagglehub`) and copied unchanged to `01-raw/<group>/`. For each file the notebook records the row count, size and SHA-256 in `05-audit/ingestion/batch_date=<batch>/run_id=<run>`. The notebook runs as the first activity of `pl_retail_end_to_end` (section 12). Member 2 verifies the result with notebook 00 (section 6). Before 2026-12-DD the files were uploaded manually by Member 4; those files were used for the earlier runs in section 8.
+The 9 files are downloaded from Kaggle by the notebook `notebooks/11_ingest_from_source.ipynb` (using `kagglehub`) and copied unchanged to `01-raw/<group>/`. For each file the notebook records the row count, size and SHA-256 in `05-audit/ingestion/batch_date=<batch>/run_id=<run>`. The notebook runs as the first activity of `pl_retail_end_to_end` (section 12). Member 2 verifies the result with notebook 00 (section 6). Before 2026-12-09 the files were uploaded manually by Member 4; those files were used for the earlier runs in section 8.
+
+`kagglehub` is installed on the pool, not by the notebook: `%pip` and `%conda` are disabled inside a pipeline run, so the first attempt at the activity failed with `MagicUsageError: %pip magic command is disabled`. The package comes from a `requirements.txt` on `sparkretail` (section 12), and the notebook cell that used to install it now only imports it.
 
 ## 6. Validation
 
@@ -105,8 +107,8 @@ Each run of the script writes `pipelines/ingestion/ingestion_log_<run_id>.json`,
 | 20261129T130437Z | local (new script) | 9 | 9 SUCCESS |
 | notebook 00, 2026-11-29 18:13 UTC | cloud (`01-raw/`, Synapse) | 9 | 37 checks PASS, 0 WARN, 0 FAIL |
 | pipeline run `04a10cef`, 2026-12-04 | cloud (Synapse pipeline, first activity is notebook 00) | 9 | Activity Succeeded |
-| <ingest notebook>, <date> | cloud (Synapse) | 9 | 9 COPIED |
-| pipeline run `<run id>`, <date> | cloud (Synapse pipeline, first activity is the ingest notebook) | 9 | 8 activities Succeeded |
+| `11_ingest_from_source`, 2026-12-09 | cloud (Synapse) | 9 | 9 COPIED |
+| pipeline run `0304779c`, 2026-12-09 | cloud (Synapse pipeline, first activity is the ingest notebook) | 9 | 8 activities Succeeded |
 
 The local runs confirm that the original files match the profiling numbers. The notebook run confirms that the files in Bronze match the original files: all 9 are present and not empty, all row counts equal the expected values, and all headers match `source_schema.md`. Evidence: the log files in `pipelines/ingestion/` and the screenshots `00_validation_summary.png`, `00_validation_checks.png`, `00_validation_session.png` and `pipeline_run_monitor.png` in `docs/run_results/`.
 
@@ -126,11 +128,11 @@ The local runs confirm that the original files match the profiling numbers. The 
 ## 11. Open items
 
 - [x] Closed on 2026-12-04: the Phase 7 pipeline runs validation (notebook 00) but no ingestion step. Ingestion stays a manual upload followed by validation. See section 12; run `04a10cef` on 2026-12-04 completed with all 7 activities Succeeded.
-- [x] Closed 2026-12-08: ingestion is automated by the ingest notebook, so manual upload is no longer required.
+- [x] Closed 2026-12-08, first successful run 2026-12-09 (`0304779c`): ingestion is automated by the ingest notebook, so manual upload is no longer required.
 
 ## 12. Orchestration pipeline (Phase 7)
 
-Added 2026-12-04, updated 2026-12-08 . `pl_retail_end_to_end` in workspace `synapse-retail-mwd` runs the stages in order with On-success links: `<ingest notebook name>`, `00_validate_ingestion`, `02_bronze_to_silver`, `03_data_quality`, `04_silver_to_gold`, `05_gold_reconciliation_tests`, `06_business_insights`, `07_pipeline_health`. It is triggered by hand; there is no schedule.
+Added 2026-12-04, updated 2026-12-08, updated 2026-12-09. `pl_retail_end_to_end` in workspace `synapse-retail-mwd` runs the stages in order with On-success links: `11_ingest_from_source`, `00_validate_ingestion`, `02_bronze_to_silver`, `03_data_quality`, `04_silver_to_gold`, `05_gold_reconciliation_tests`, `06_business_insights`, `07_pipeline_health`. It is triggered by hand; there is no schedule.
 
 - Parameters: `ENTITY = orders` and `BATCH_DATE = 2026-01-01` on notebooks 02 and 03, the only activities with a parameters cell. The other notebooks use their built-in defaults, which point at the same batch.
 - Activity labels are the notebook names with spaces in place of underscores, for example `02 bronze to silver` for `02_bronze_to_silver`, which is how Studio names an activity added from a notebook. Each activity's notebook reference carries the exact file name. The exported definition is in `pipelines/pl_retail_end_to_end.json`.
@@ -140,6 +142,7 @@ Added 2026-12-04, updated 2026-12-08 . `pl_retail_end_to_end` in workspace `syna
 - Re-running is safe: writes replace only the `batch_date` partition, and Gold is overwritten with deterministic keys (ADR 0003).
 - The ingest activity takes `BATCH_DATE = 2026-01-01` and `PIPELINE_RUN_ID = @pipeline().RunId`.
 - The ingest notebook needs internet access for `kagglehub` and write access to `01-raw` through the Managed Identity. If the download fails, the pipeline stops at the first activity.
+- Pool packages, added 2026-12-09: `%pip` and `%conda` are disabled inside a pipeline run, so `kagglehub` is installed on `sparkretail` instead of from the notebook. A `requirements.txt` containing `kagglehub` is uploaded in Synapse Studio under Manage > Apache Spark pools > sparkretail > Packages, and saved; that starts the system job `SystemReservedJob-LibraryManagement`, and when it completes the pool restarts and new sessions have the library. The first attempt, run `70707f3c` on 2026-12-08, failed in `11 ingest from source` with `errorCode 6002`, `MagicUsageError: %pip magic command is disabled`.
 
 Runs so far:
 
@@ -147,5 +150,7 @@ Runs so far:
 |---|---|---|
 | `5054ed65` (first attempt) | 2026-12-04 | Failed at notebook 01 (Part 2 local pandas code, FileNotFoundError). 01 was removed from the pipeline afterwards. |
 | `04a10cef-fd6e-4d24-8866-43ac9b012da1` | 2026-12-04 | Succeeded. All 7 activities: 00 3m33s, 02 1m48s, 03 1m48s, 04 2m4s, 05 2m4s, 06 1m33s, 07 1m34s (about 14.5 minutes end to end). |
+| `70707f3c-88a2-458d-a17e-a338f84256ed` | 2026-12-08 | Failed. `11 ingest from source` stopped after 3m49s with `errorCode 6002`, `MagicUsageError: %pip magic command is disabled` (`failureType UserError`). No other activity ran. Cause and fix: the pool packages bullet above. |
+| `0304779c-5e77-41a7-9fad-390c36178ad0` | 2026-12-09 | Succeeded. All 8 activities: 11 4m18s, 00 1m48s, 02 1m18s, 03 1m48s, 04 2m19s, 05 1m48s, 06 1m33s, 07 1m33s. Run started 00:17:49 and the last activity finished 00:34:18 (Monitor local time), 16m29s end to end. |
 
 Cost: the pipeline object itself costs nothing and there is no new always-on resource. The cost of a run is the Spark session time on `sparkretail`, which auto-pauses after 5 idle minutes. The per-activity-run orchestration charge applies on top; the workspace resource itself shows 0.02 USD in Cost analysis for December 2026 to date, which is consistent with that charge but too small to derive a unit price from. Measured spend is tracked in `docs/cost_report.md`.
