@@ -54,5 +54,5 @@ Decision: `kagglehub` is installed on the pool instead of from the notebook.
 - `pipelines/pipeline_documentation.md`, section 12 (activities, parameters, Spark settings, run history).
 - `docs/monitoring.md`, section 8.
 - `docs/run_results/pipeline_run_monitor.png`: Monitor view of run `04a10cef`, all 7 activities Succeeded.
-- `docs/run_results/pipeline_run_ingest_20261209.png`: Monitor view of run `0304779c`, all 8 activities Succeeded, with the start time and duration of each activity.
+- `docs/run_results/pipeline_run_ingest.png`: Monitor view of run `0304779c`, all 8 activities Succeeded, with the start time and duration of each activity.
 - The failed run `70707f3c` is recorded in the Monitor activity run output of `11 ingest from source` (`errorCode 6002`, `MagicUsageError: %pip magic command is disabled`) and in `docs/run_results/README.md`.
