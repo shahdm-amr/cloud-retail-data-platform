@@ -47,7 +47,6 @@ Documentation
 ### Limits
 
 - The ingest notebook no longer installs its own dependency. A pool that runs it needs `kagglehub` in its packages, otherwise the first activity fails at the import.
-- The exported pipeline definition in `pipelines/pl_retail_end_to_end.json` predates the ingest activity and still shows 7 activities. Section 12 of `pipelines/pipeline_documentation.md` is the current activity list; the export is the record of the 2026-12-05 publish.
 
 ## v1.2 - Review corrections and the infrastructure record (2026-12-06)
 
