@@ -78,7 +78,7 @@ One row per real customer (`customer_unique_id`), as the Silver contract defines
 | Column | Type | Description |
 |--------|------|-------------|
 | customer_key | bigint (PK) | xxhash64(customer_unique_id) |
-| customer_unique_id | string | Natural key: stable id of the real person across orders (per the Silver Data Contract v1.5) |
+| customer_unique_id | string | Natural key: stable id of the real person across orders (per the Silver Data Contract v1.6) |
 | customer_city, customer_state, customer_zip_code_prefix | string | Geography for regional analysis |
 
 ### Dim_Store (SCD Type 1, from sellers - decision 1)
@@ -91,34 +91,39 @@ One row per real customer (`customer_unique_id`), as the Silver contract defines
 
 ## 5. Data quality & reconciliation rules
 
-Implemented in `05_gold_reconciliation_tests.ipynb` (fails loudly on any violation):
+Implemented in `05_gold_reconciliation_tests.ipynb` (fails loudly on any violation). Items 1 and 7 were extended on 2026-12-09 (the `customer_unique_id` checks and `freight_value` in the null check); the other checks carry the 2026-11-30 run output, and the two extended ones have no Synapse run output yet:
 
-1. **PK uniqueness** on all five Gold tables, plus `customer_unique_id` unique in Dim_Customer and its row count equal to the distinct `customer_unique_id` count in Silver.
+1. **PK uniqueness** on all five Gold tables. **Natural key of Dim_Customer:** `customer_unique_id` is unique in Dim_Customer, and the Dim_Customer row count equals the distinct `customer_unique_id` count in Silver `customers/customers` for the same batch. The count comparison excludes the Unknown member (`customer_key = -1`): Dim_Customer holds 96,097 rows = 96,096 real customers + 1 Unknown, and Silver has 96,096 distinct ids, so counting the Unknown row would make the check fail on every run.
 2. **Grain check:** no duplicate (order_id, order_item_id) in Fact_Sales.
 3. **Referential integrity:** zero orphan FKs (fact anti-join each dimension = 0 rows). Each dimension must contain exactly one Unknown row (`-1`). The notebook also **reports** how many fact rows point to Unknown per key (expected 0). This count is informational and does not fail the run.
 4. **Row-count reconciliation:** Fact_Sales rows = Silver order_items joined to non-canceled orders.
    - Worked on the 2026-01-01 batch: Silver order_items has 112,650 rows, of which 542 belong to the 461 canceled orders, leaving 112,108 in Fact_Sales. At order level, 99,441 Silver orders minus 775 orders with no items minus those 461 canceled orders leaves 98,205 distinct orders in the fact. The only filter is order_status != 'canceled' and no row is rejected.
+   - **Only `canceled` is excluded. `unavailable` orders are in the fact table:** 7 items and 2,007.69 of revenue, next to `delivered`, `shipped`, `invoiced`, `processing` and `approved`. The per-status split is in `docs/insights.md` (section 5, "Order status mix and freight share", the `unavailable` row). Every status other than `canceled` counts as a sale in this model; a delivered-only view is a report filter on `order_status`, not a filter in the build.
 5. **Revenue reconciliation:** sum(sales_amount) matches Silver within 0.01.
 6. **Freight reconciliation:** sum(freight_value) matches Silver within 0.01.
-7. **Null checks:** no null keys or measures in the fact.
+7. **Null checks:** no null keys in the fact, and no null measures among `sales_amount`, `net_sales`, `freight_value` and `quantity`.
 
 ## 6. Build & storage layout
 
 - Build: `04_silver_to_gold.ipynb` (PySpark, Synapse Spark pool; overwrite mode, idempotent).
-- Storage account / container (per Silver Data Contract v1.5): `stretaildatalake01` / `retail-data` on ADLS Gen2.
+- Storage account / container (per Silver Data Contract v1.6): `stretaildatalake01` / `retail-data` on ADLS Gen2.
 - Silver batch consumed by both notebooks: `batch_date = 2026-01-01` (confirmed from the audit and reports).
 - Silver inputs. Entity path is `02-processed/<group>/<entity>/` (Silver Data Contract v1.6 section on zones, and `silver_path()` in `02_bronze_to_silver.ipynb`). The notebook writes Parquet with `partitionBy("batch_date")`, so the physical folder is e.g. `02-processed/sales/orders/batch_date=2026-01-01/`. The `<group>` level is part of the path; a path without it (`02-processed/<entity>/batch_date=<batch>`) does not match the code. Paths used here:
   `02-processed/sales/orders`, `02-processed/sales/order_items`, `02-processed/products/products`,
   `02-processed/products/product_category_translation`, `02-processed/customers/customers`,
   `02-processed/stores/sellers`. Every Silver read filters on one `batch_date` so batches never mix.
-- Gold output: Parquet in `03-curated/` (the first run used the isolated smoke-test path `06-tmp/gold_smoke_test/`; the production run wrote to `03-curated/`):
+- Gold output: Parquet in `03-curated/` (the first run used the isolated smoke-test path `06-tmp/gold_smoke_test/`; the production run wrote to `03-curated/` on 2026-11-30, last cell finished 14:07 UTC). The notebook's `RUN_TARGET` switch selects the target by name and asserts that only the production batch can reach `03-curated/`:
   `fact_sales/`, `dim_product/`, `dim_customer/`, `dim_store/`, `dim_date/`
 - Consumption: Synapse serverless SQL external tables / views over `03-curated/`, then Power BI Import mode (Member 6).
 - The 775 orders without items never enter Fact_Sales: the grain starts from `order_items`, so the inner join drops them (Silver contract decision 8 in section 15, satisfied by construction).
 
 ## 7. Run status
 
-Built and verified on Synapse (Spark pool `sparkretail`) from the Silver batch `2026-01-01`, then published to `03-curated/` on 2026-11-30. Observed results: `fact_sales` has 112,108 rows and 0 rows point to an Unknown dimension key. `05_gold_reconciliation_tests.ipynb` passed all checks: the Fact row count equals the Silver `order_items` count of non-canceled orders (112,108; Silver has 112,650 items in total), and `sum(sales_amount)` (13,496,408.43) and `sum(freight_value)` (2,241,259.09) match Silver.
+Built and verified on Synapse (Spark pool `sparkretail`) from the Silver batch `2026-01-01`, then published to `03-curated/` on **2026-11-30**. The production run started at 14:01 UTC and its last cell finished at 14:07 UTC (the Synapse run metadata saved in `notebooks/04_silver_to_gold.ipynb`, session 19). It already carried the `customer_unique_id` grain of Dim_Customer, which landed the same day in commit `819194b` (13:18 local): `dim_customer` came out 96,097 rows = 96,096 real customers + the Unknown member, and the earlier smoke-test run of the same code finished at 10:47 UTC. `05_gold_reconciliation_tests.ipynb` then ran at 14:12-14:14 UTC and passed every check it had at that point.
+
+Observed results: `fact_sales` has 112,108 rows and 0 rows point to an Unknown dimension key. The Fact row count equals the Silver `order_items` count of non-canceled orders (112,108; Silver has 112,650 items in total), and `sum(sales_amount)` (13,496,408.43) and `sum(freight_value)` (2,241,259.09) match Silver.
+
+No later run of notebook 04 is recorded: every commit after 2026-11-30 changes comments and markdown headers only, never the cells that read Silver and write Gold, so the saved outputs still describe the published tables. The `customer_unique_id` checks and the `freight_value` null check added to notebook 05 on 2026-12-09 still need one Synapse run to produce their PASS lines.
 
 ## 8. Slowly changing dimensions, Type 2 (design and run evidence, 2026-12-08)
 
