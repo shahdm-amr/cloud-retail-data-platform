@@ -5,7 +5,14 @@
             {
                 "name": "00 validate ingestion",
                 "type": "SynapseNotebook",
-                "dependsOn": [],
+                "dependsOn": [
+                    {
+                        "activity": "11 ingest from source",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
                 "policy": {
                     "timeout": "0.12:00:00",
                     "retry": 0,
@@ -272,6 +279,48 @@
                     "notebook": {
                         "referenceName": "07_pipeline_health",
                         "type": "NotebookReference"
+                    },
+                    "snapshot": true,
+                    "sparkPool": {
+                        "referenceName": "sparkretail",
+                        "type": "BigDataPoolReference"
+                    },
+                    "executorSize": "Small",
+                    "conf": {
+                        "spark.dynamicAllocation.enabled": true,
+                        "spark.dynamicAllocation.minExecutors": 1,
+                        "spark.dynamicAllocation.maxExecutors": 2
+                    },
+                    "driverSize": "Small",
+                    "numExecutors": 1
+                }
+            },
+            {
+                "name": "11 ingest from source",
+                "type": "SynapseNotebook",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "notebook": {
+                        "referenceName": "11_ingest_from_source",
+                        "type": "NotebookReference"
+                    },
+                    "parameters": {
+                        "PIPELINE_RUN_ID": {
+                            "value": "@pipeline().RunId ",
+                            "type": "string"
+                        },
+                        "BATCH_DATE": {
+                            "value": "2026-01-01",
+                            "type": "string"
+                        }
                     },
                     "snapshot": true,
                     "sparkPool": {
