@@ -4,9 +4,50 @@ One section per release. The GitHub release body carries the summary; this file 
 
 | Release | Date | Tag | Summary |
 |---|---|---|---|
+| v1.3 | 2026-12-09 | `v1.3` | Automated ingestion from Kaggle as the first pipeline activity, and the exploratory split of notebook 01 |
 | v1.2 | 2026-12-06 | `v1.2` | Review corrections, the infrastructure record and the planning documents |
 | v1.1 | 2026-12-04 | `v1.1` | Orchestration pipeline and portability fixes |
 | v1.0 | 2026-12-03 | `v1.0` | First release: Bronze, Silver, Gold and Power BI |
+
+## v1.3 - Automated ingestion from the source, and the exploratory split (2026-12-09)
+
+This section is the body of the GitHub release `v1.3`, tagged on `main` after this file is committed. The pipeline now starts from the Kaggle source instead of a manual upload, and the exploratory half of notebook 01 is kept in its own file. The measured values recorded in v1.2 are unchanged: every check that asserts them passed in the run of 2026-12-09.
+
+### What changed on 2026-12-08
+
+Ingestion notebook
+- `notebooks/11_ingest_from_source.ipynb` added: it downloads the 9 Olist CSV files from Kaggle with `kagglehub`, copies them unchanged to `01-raw/<group>/`, and records row count, size and SHA-256 per file in `05-audit/ingestion/`. The decision, its parameters and the audit table are in ADR 0008, amendment 2026-12-08.
+
+Notebook 01 split
+- The original exploratory profiling, which is local pandas code, is kept unchanged as `notebooks/exploratory/01b_original_exploratory_profiling.ipynb`. `notebooks/01_data_profiling.ipynb` now holds only the profiling that runs on Synapse, and `notebooks/README.md` describes both files.
+- The reason: a pipeline runs a whole notebook, and the exploratory part cannot run there. While the two halves shared one file, notebook 01 could not be part of the pipeline.
+
+### What changed on 2026-12-09
+
+Pipeline
+- The ingest notebook is the first activity of `pl_retail_end_to_end`, before `00_validate_ingestion`. The pipeline now runs 8 activities and starts from the source; the manual upload is no longer part of the procedure.
+- The first attempt, run `70707f3c`, failed in that activity after 3m49s: `errorCode 6002`, `MagicUsageError: %pip magic command is disabled`, `failureType UserError`.
+- Cause: `%pip` and `%conda` are disabled inside a pipeline run by design. Microsoft's package documentation states this, and recommends installing the library on the Spark pool for pipeline runs.
+- Fix: `kagglehub` is installed on `sparkretail` from a `requirements.txt` uploaded in Synapse Studio under Manage > Apache Spark pools > sparkretail > Packages. Saving starts the system job `SystemReservedJob-LibraryManagement`; when it completes, the pool restarts and new sessions have the library. The notebook cell that installed the package now only imports it. ADR 0008, amendment 2026-12-09.
+- The notebook header was corrected from "# 09 - Ingest from source (Member 2)" to "# 11 - Ingest from source", to match its file name and its place in the run order.
+
+Documentation
+- `pipelines/pipeline_documentation.md`: sections 5, 8, 11 and 12 record the ingest step, the pool package and the run history.
+- ADR 0008: the placeholders of the 2026-12-08 amendment filled, and the 2026-12-09 amendment added.
+- `docs/run_results/README.md`: a section for notebook 11 and a section for the 8-activity run, with the start time and duration of each activity.
+- `docs/run_results/pipeline_run_ingest.png`: Monitor view of run `0304779c`.
+
+### Verified results
+
+- Run `0304779c-5e77-41a7-9fad-390c36178ad0`, 2026-12-09, triggered by hand: all 8 activities Succeeded, 16m29s from the start of the first activity to the end of the last.
+- Per activity: 11 ingest from source 4m18s, 00 validate ingestion 1m48s, 02 bronze to silver 1m18s, 03 data quality 1m48s, 04 silver to gold 2m19s, 05 gold reconciliation 1m48s, 06 business insights 1m33s, 07 pipeline health 1m33s.
+- The 9 files were copied to `01-raw` and notebook 00 validated them in the same run. The later activities that assert the counts and totals above all passed, so the Silver, Gold and Power BI values recorded in v1.2 still hold.
+- The repository now holds 12 notebooks (00 to 11) plus the one file under `notebooks/exploratory/`, 13 architecture decision records, 9 SQL scripts, and three pytest suites with 55 tests.
+
+### Limits
+
+- The ingest notebook no longer installs its own dependency. A pool that runs it needs `kagglehub` in its packages, otherwise the first activity fails at the import.
+- The exported pipeline definition in `pipelines/pl_retail_end_to_end.json` predates the ingest activity and still shows 7 activities. Section 12 of `pipelines/pipeline_documentation.md` is the current activity list; the export is the record of the 2026-12-05 publish.
 
 ## v1.2 - Review corrections and the infrastructure record (2026-12-06)
 
@@ -65,7 +106,7 @@ Unchanged by this release. Each value is from the document the README cites for 
 
 Second release. The data platform is unchanged from v1.0.
 
-- Orchestration: the Synapse pipeline `pl_retail_end_to_end` runs notebooks 00 and 02 to 07 in order. First run 2026-12-04: 7 of 7 activities Succeeded. Manual trigger, no schedule.
+- Orchestration: the Synapse pipeline `pl_retail_end_to_end` ran notebooks 00 and 02 to 07 in order at this release. First run 2026-12-04: 7 of 7 activities Succeeded. Manual trigger, no schedule. The pipeline has since gained the ingest notebook as its first activity; see v1.3.
 - Portability: machine-specific paths removed from the ingestion script and from notebook 01 Part 2, and `requirements.txt` added for the ingestion validator.
 - CI: a check compiles the ingestion script and rejects machine-specific paths.
 - Docs: architecture diagram redrawn, monitoring and pipeline documentation updated, cost report updated, the pipeline Monitor screenshot added to the run evidence, and dead report links fixed in notebooks 00 and 03.
@@ -93,4 +134,4 @@ and `notebooks/10_streaming_ingestion.ipynb`, which ran on 2026-12-08: 2,000 ord
 as two files of 1,000, the checkpoint carried the batch sequence across a restart (batch 0 with
 1,000 rows, batch 1 with 1,000 rows, batch 2 with 0), and 2,000 rows were written with 0
 duplicated business keys. The repository therefore holds 13 architecture decision records and 11
-notebooks (00 to 10). The other counts on the line above are unchanged.
+notebooks (00 to 10). The other counts on the line above are unchanged. The count as of 2026-12-09 is in v1.3.
