@@ -122,7 +122,7 @@ Run ID `04a10cef-fd6e-4d24-8866-43ac9b012da1`, 2026-12-04, triggered by hand. Al
 | Screenshot | What it shows |
 |---|---|
 | `pipeline_run_monitor.png` | Monitor view of run `04a10cef-fd6e-4d24-8866-43ac9b012da1` (2026-12-04): all 7 activities Succeeded (00, 02 to 07) |
-| `pipeline_canvas.png` | Designer canvas of `pl_retail_end_to_end`: the 7 Notebook activities (00, 02 to 07) linked On-success |
+| `pipeline_canvas.png` | Designer canvas of `pl_retail_end_to_end` on 2026-12-04: the 7 Notebook activities (00, 02 to 07) linked On-success. This is the canvas before the ingest activity was added; the canvas after it was added is `pipeline_canvas_8_activities.png` in the 2026-12-09 section below |
 
 ## Pipeline run with the ingest activity (2026-12-09)
 
@@ -144,6 +144,7 @@ Run ID `0304779c-5e77-41a7-9fad-390c36178ad0`, 2026-12-09, triggered by hand. St
 | Screenshot | What it shows |
 |---|---|
 | `pipeline_run_ingest.png` | Monitor view of run `0304779c-5e77-41a7-9fad-390c36178ad0` (2026-12-09): all 8 activities Succeeded, with the start time and duration of each |
+| `pipeline_canvas_8_activities.png` | Designer canvas of `pl_retail_end_to_end` (2026-12-09): all 8 activities, `11 ingest from source` first, linked On-success to `00 validate ingestion` |
 
 The first attempt at this run, `70707f3c-88a2-458d-a17e-a338f84256ed` on 2026-12-08, stopped in the first activity after 3m49s: `errorCode 6002`, `MagicUsageError: %pip magic command is disabled`, `failureType UserError`, target `11 ingest from source`. `%pip` is disabled inside a pipeline run by design, so `kagglehub` is now installed on the pool from a `requirements.txt` and the notebook's install cell only imports the package. See ADR 0008, amendment 2026-12-09, and `pipelines/pipeline_documentation.md`, section 12.
 
