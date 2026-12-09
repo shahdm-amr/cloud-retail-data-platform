@@ -46,7 +46,7 @@ Set `RAISE_ON_FAIL = True` in the configuration cell to make the notebook stop w
 4. `06_business_insights` for the read-only queries over Gold.
 5. `07_pipeline_health` to see the state of the whole batch.
 
-The Synapse pipeline `pl_retail_end_to_end` runs notebooks 00 and 02 to 07 in this order (section 8); notebook 01 stays manual, and notebooks 08, 09 and 10 are demonstrations run by hand, so nothing on this page covers their runs or their output.
+The Synapse pipeline `pl_retail_end_to_end` runs `11_ingest_from_source` first, then notebooks 00 and 02 to 07, in this order (section 8); notebook 01 stays manual, and notebooks 08, 09 and 10 are demonstrations run by hand, so nothing on this page covers their runs or their output.
 
 ## 4. What to do when a status is not PASS
 
