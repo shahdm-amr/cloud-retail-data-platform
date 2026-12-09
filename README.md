@@ -34,7 +34,7 @@ Team project (DEPI), 6 members. Bronze, Silver and Gold are built and validated,
 - **Storage:** ADLS Gen2 account `stretaildatalake01` (hierarchical namespace on), container `retail-data`, resource group `rg-retail-data-platform` (Poland Central).
 - **Zones:** `01-raw` (Bronze), `02-processed` (Silver, parquet), `04-quarantine` (rejected records with reason codes), `05-audit` (profiling, reconciliation and data-quality results), `03-curated` (Gold star schema, parquet).
 - **Compute:** Synapse workspace `synapse-retail-mwd`, Spark pool `sparkretail` (Small, auto-pause after 5 minutes).
-- **Orchestration:** the Synapse pipeline `pl_retail_end_to_end` runs notebooks 00 and 02 to 07 in order. It is triggered by hand, with no schedule. First run 2026-12-04: all 7 activities Succeeded. Details: `pipelines/pipeline_documentation.md`, section 12.
+- **Orchestration:** the Synapse pipeline `pl_retail_end_to_end` runs `11_ingest_from_source` first, then notebooks 00 and 02 to 07 in order, so a run starts from the Kaggle source. It is triggered by hand, with no schedule. First run 2026-12-04: all 7 activities Succeeded. First run with the ingest activity 2026-12-09: all 8 activities Succeeded. Details: `pipelines/pipeline_documentation.md`, section 12.
 - **Access:** the workspace managed identity holds Storage Blob Data Contributor on the container. No account keys or SAS tokens are stored in this repository.
 - **Serving:** serverless SQL database `retail_dw` (views in schema `bi` over the Gold tables), read by a Power BI report in Import mode. This serverless database is the default serving layer: external tables sit over the Gold Parquet files in `03-curated`, and it costs nothing when idle. The same 5 Gold tables are also physically loaded into a dedicated SQL pool `sqlpoolretail` (DW100c) as the warehouse layer; the pool is kept paused, so it bills nothing while idle (ADR 0010). Scripts are in `sql/`, the report is in `powerbi/`.
   
@@ -106,6 +106,8 @@ Streaming ingestion (2026-12-08): `notebooks/10_streaming_ingestion.ipynb` inges
 
 Failure alerting (2026-12-08): an Azure Monitor metric alert emails the project owner when a pipeline run ends Failed. It was created and verified end to end on 2026-12-08, and it reads the platform metric, so it also catches a run that fails before the health check runs. Details: `docs/monitoring.md` sections 9 to 16; ADR 0011.
 
+Orchestration with automated ingestion (2026-12-09): the pipeline started with `11_ingest_from_source`, which downloaded the 9 Olist files from Kaggle to `01-raw`, then ran notebooks 00 and 02 to 07. All 8 activities Succeeded in 16m29s (run `0304779c-5e77-41a7-9fad-390c36178ad0`). `kagglehub` is installed on the pool from a `requirements.txt`, because `%pip` is disabled inside a pipeline run. Details: ADR 0008, amendment 2026-12-09, and `docs/run_results/README.md`.
+
 <img src="assets/pipeline_run_3d.svg" alt="Synapse pipeline run" width="100%"/>
 
 <img src="assets/dashboard_3d.svg" alt="Power BI dashboard" width="100%"/>
@@ -120,8 +122,8 @@ Prerequisites (Azure portal, resource group `rg-retail-data-platform`):
 1. Storage account `stretaildatalake01` (ADLS Gen2) with container `retail-data`.
 2. Synapse workspace `synapse-retail-mwd` and Spark pool `sparkretail`.
 3. Role assignment: the workspace managed identity holds Storage Blob Data Contributor.
-4. The 9 Olist CSV files uploaded to `01-raw/<group>/`.
-5. The notebooks from `notebooks/` imported into Synapse Studio and attached to `sparkretail`.
+4. The 9 Olist CSV files in `01-raw/<group>/`. The pipeline's first activity, `11_ingest_from_source`, downloads them from Kaggle, so a manual upload is only needed if that step is skipped.
+5. The notebooks from `notebooks/` imported into Synapse Studio and attached to `sparkretail`, and `kagglehub` in the pool's packages (Manage > Apache Spark pools > sparkretail > Packages), which the ingest notebook needs.
 
 <img src="assets/pipeline_3d.svg" alt="Notebook run order" width="100%"/>
 
