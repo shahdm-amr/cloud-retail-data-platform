@@ -62,7 +62,7 @@ above, but the project depends on them.
 | Artifact | Where it lives | What it is | Proven in |
 | --- | --- | --- | --- |
 | Serverless SQL database | Built-in serverless pool of `synapse-retail-mwd`: database `retail_dw`, schema `bi` | External tables and views over the Gold Parquet in `03-curated`; the default serving layer for Power BI, with no cost while idle | `sql/01_database_setup.sql`; `README.md`, serving bullet |
-| Pipeline | Workspace artifact of `synapse-retail-mwd`, named `pl_retail_end_to_end` | Runs notebooks 00 and 02 to 07 in order, triggered by hand, no schedule | `pipelines/pl_retail_end_to_end.json`; `pipelines/pipeline_documentation.md`, section 12 |
+| Pipeline | Workspace artifact of `synapse-retail-mwd`, named `pl_retail_end_to_end` | Runs `11_ingest_from_source` first, then notebooks 00 and 02 to 07, in order, triggered by hand, no schedule | `pipelines/pl_retail_end_to_end.json`; `pipelines/pipeline_documentation.md`, section 12 |
 | Notebooks | Workspace artifacts, numbered 00 to 08 | The Spark jobs the pipeline and the recorded runs use | `notebooks/` |
 | Budget | Cost Management, scope of the resource group, named `retail-budget` | 20 USD per month, resets monthly, alerts on actual cost at 50, 80 and 100 percent, email only, no action group; created 2026-11-01, expires 2028-10-31 | `docs/screenshots/07-budget.jpg`; `docs/cost_report.md`, section 3 |
 | Linked services | none | The notebooks and the SQL scripts reach the lake over ABFSS with the workspace managed identity, so no linked service name exists to list | `configuration_template.md`, section 13 |
