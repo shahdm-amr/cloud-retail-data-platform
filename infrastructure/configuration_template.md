@@ -158,9 +158,11 @@ under it, one row per rule showing Rule name, Start IP and End IP.
 Two settings look like a contradiction with the pipeline and are not, because they live at
 different levels. At pool level the page shows 3 fixed nodes with autoscale and dynamic
 executor allocation both Disabled. At activity level the pipeline asks for a Small driver
-and executors at 4 vCores / 32 GB, the same size as the node, with dynamic allocation of 1
-to 2 executors (`pipelines/pipeline_documentation.md` section 12). The pool decides how many
-nodes exist; the activity decides how the work is spread over them.
+and executors at 4 vCores / 28 GB, the figure its Settings shows, with dynamic allocation
+of 1 to 2 executors (`pipelines/pipeline_documentation.md` section 12). The pool decides how
+many nodes exist; the activity decides how the work is spread over them. The 32 GB above is
+the pool node as the pool page reports it; the 28 GB is the same Small size as the activity
+Settings reports it.
 
 ## 6. Serving layer
 
