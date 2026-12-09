@@ -41,7 +41,7 @@ Azure lists none of the three in the group's resource list.
 | Artifact | Where it lives | Configuration |
 | --- | --- | --- |
 | Serverless SQL database | Built-in serverless pool of `synapse-retail-mwd`, database `retail_dw`, schema `bi` | Views over the Gold Parquet files, zero cost when idle, the default serving layer |
-| Pipeline | Workspace artifact of `synapse-retail-mwd`, named `pl_retail_end_to_end` | Runs notebooks 00 and 02 to 07 in order, triggered by hand, no schedule |
+| Pipeline | Workspace artifact of `synapse-retail-mwd`, named `pl_retail_end_to_end` | Runs `11_ingest_from_source` first, then notebooks 00 and 02 to 07, in order, triggered by hand, no schedule |
 | Budget | Cost Management, scope of the resource group, named `retail-budget` | 20 USD per month, alerts at 50, 80 and 100 percent, no action group |
 
 ## 2. Identity and access
